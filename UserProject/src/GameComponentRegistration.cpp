@@ -10,6 +10,8 @@
 #include "OpenGlTest.h"
 #include "CameraFollow.h"
 #include "Engine.h"
+#include "Entity.h"
+#include "Sprite.h"
 
 #include "ScriptFunctionRegistry.h"
 
@@ -59,6 +61,7 @@ void Quit()
 {
 	buki::Engine::Get().Platform().RequestQuit();
 }
+
 void game::RegisterGameComponents()
 {
 	REGISTER_COMPONENT_EXPLICIT(buki::AngryBirdController, "AngryBirdController");

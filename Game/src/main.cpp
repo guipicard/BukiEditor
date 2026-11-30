@@ -28,25 +28,23 @@ static std::string GetSceneArgument()
 }
 
 void InitGameplay(const std::string& startupScene) {
-	const char* registeredScenes[] = { "SceneTest", "Menu", "Shapes", "Platformer", "AngryBird", "Ag_Lvl_1", "Ag_Lvl_2", "Ag_Lvl_3", "Test" };
+	buki::ProjectSettings& project = Engine::Get().Project();
 
-	std::set<std::string> registered;
-
-	for (const char* sceneName : registeredScenes) {
-		Engine::Get().World().Register(sceneName);
-		registered.insert(sceneName);
+	if (project.scenes.empty()) {
+		Engine::Get().Log().LogError("ProjectSettings.json has no scenes, using the built-in list.");
+		project.scenes = { "SceneTest", "Menu", "Shapes", "Platformer", "AngryBird", "Ag_Lvl_1", "Ag_Lvl_2", "Ag_Lvl_3", "Test" };
+		project.startScene = "Menu";
 	}
 
-	std::string firstScene = "Menu";
+	for (const std::string& sceneName : project.scenes) {
+		Engine::Get().World().Register(sceneName);
+	}
+
+	std::string firstScene = project.startScene;
 
 	if (!startupScene.empty()) {
-		const std::string stem = std::filesystem::path(startupScene).stem().string();
-
-		if (registered.find(stem) == registered.end()) {
-			Engine::Get().World().Register(stem);
-		}
-
-		firstScene = stem;
+		firstScene = std::filesystem::path(startupScene).stem().string();
+		Engine::Get().World().Register(firstScene);
 	}
 
 	std::printf("[Game] Startup scene: %s\n", firstScene.c_str());

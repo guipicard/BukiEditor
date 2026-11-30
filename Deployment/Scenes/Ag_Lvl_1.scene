@@ -1,12 +1,12 @@
 {
     "camera": {
         "position": {
-            "x": -0.8724533915519714,
-            "y": 0.7687535285949707
+            "x": 0.42256855964660645,
+            "y": 0.26224830746650696
         },
         "viewportHeight": 1080.0,
         "viewportWidth": 1920.0,
-        "zoom": 0.8183333873748779
+        "zoom": 0.4323277473449707
     },
     "entities": {
         "Background": {
@@ -98,6 +98,28 @@
             "size": {
                 "x": 1.0,
                 "y": 1.0
+            },
+            "z": 0
+        },
+        "Camera": {
+            "components": {
+                "CameraComponent": {
+                    "main": true,
+                    "priority": 0,
+                    "zoom": 1.0
+                }
+            },
+            "enable": true,
+            "layer": "Camera",
+            "physics": false,
+            "position": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "rotation": 1.683858036994934,
+            "size": {
+                "x": 4.5,
+                "y": 6.900000095367432
             },
             "z": 0
         },

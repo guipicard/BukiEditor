@@ -11,6 +11,9 @@
 #include "IAssetBehavior.h"
 #include "AssetType.h"
 #include "EditorViewportNavigation.h"
+#include "CameraComponent.h"
+#include "Camera2DUtils.h"
+#include "Units.h"
 
 #include <cstdint>
 #include <algorithm>
@@ -20,6 +23,68 @@ namespace fs = std::filesystem;
 
 namespace
 {
+	static void DrawCameraGizmos(const buki::EditorState& state)
+	{
+		using namespace buki;
+
+		const ImVec2 imageMin = ImGui::GetItemRectMin();
+		const ImVec2 imageSize = ImGui::GetItemRectSize();
+
+		if (imageSize.x <= 0.0f || imageSize.y <= 0.0f || state.sceneFramebufferWidth <= 0 || state.sceneFramebufferHeight <= 0)
+		{
+			return;
+		}
+
+		const auto& settings = state.scenePreviewSession.cameraSettings;
+
+		Camera2D view{};
+		view.position = { settings.position.x, settings.position.y };
+		view.zoom = std::clamp(settings.zoom, 0.05f, 32.0f);
+		view.viewportWidth = static_cast<float>(state.sceneFramebufferWidth);
+		view.viewportHeight = static_cast<float>(state.sceneFramebufferHeight);
+
+		const float toImageX = imageSize.x / view.viewportWidth;
+		const float toImageY = imageSize.y / view.viewportHeight;
+
+		const ProjectSettings& project = Engine::Get().Project();
+
+		ImDrawList* drawList = ImGui::GetWindowDrawList();
+		drawList->PushClipRect(imageMin, ImVec2(imageMin.x + imageSize.x, imageMin.y + imageSize.y), true);
+
+		for (Entity* entity : Engine::Get().World().GetEntitiesInWorld())
+		{
+			if (entity == nullptr)
+			{
+				continue;
+			}
+
+			CameraComponent* cameraComponent = entity->GetComponent<CameraComponent>();
+
+			if (cameraComponent == nullptr)
+			{
+				continue;
+			}
+
+			const Vector2 center = entity->Tm().GetPosition();
+			const float halfWidth = Units::ToMeters(static_cast<float>(project.referenceWidth)) * 0.5f / cameraComponent->zoom;
+			const float halfHeight = Units::ToMeters(static_cast<float>(project.referenceHeight)) * 0.5f / cameraComponent->zoom;
+
+			const glm::vec2 topLeft = WorldToScreen({ center.x - halfWidth, center.y + halfHeight }, view);
+			const glm::vec2 bottomRight = WorldToScreen({ center.x + halfWidth, center.y - halfHeight }, view);
+
+			const ImVec2 a(imageMin.x + topLeft.x * toImageX, imageMin.y + topLeft.y * toImageY);
+			const ImVec2 b(imageMin.x + bottomRight.x * toImageX, imageMin.y + bottomRight.y * toImageY);
+
+			const ImU32 color = cameraComponent->isMain ? IM_COL32(255, 220, 80, 255) : IM_COL32(150, 150, 170, 255);
+			const float thickness = entity == state.selectedEntity ? 3.0f : 1.5f;
+
+			drawList->AddRect(a, b, color, 0.0f, 0, thickness);
+			drawList->AddText(ImVec2(a.x + 4.0f, a.y + 2.0f), color, cameraComponent->isMain ? "Main Camera" : "Camera");
+		}
+
+		drawList->PopClipRect();
+	}
+
 	static void ApplyViewportPreset(buki::EditorState& state, int width, int height)
 	{
 		state.lockViewportRenderSize = true;
@@ -70,6 +135,45 @@ void buki::SceneViewPanel::Render(EditorState& state)
 		{
 			ImGui::Text("Selected scene: %s", state.selectedScenePath.filename().string().c_str());
 		}
+
+		ImGui::Separator();
+
+		const bool hasFreeCamera = !state.scenePreviewSession.path.empty();
+
+		const auto persistFreeCamera = [&state]()
+			{
+				if (!state.scenePreviewSession.path.empty())
+				{
+					state.scenePreviewSession.cameraSettings.Serialize(state.scenePreviewSession.path);
+				}
+			};
+
+		ImGui::BeginDisabled(!hasFreeCamera);
+
+		if (ImGui::Button("Reset zoom"))
+		{
+			ResetFreeCameraZoom(state);
+			persistFreeCamera();
+		}
+
+		ImGui::SameLine();
+
+		const bool focusKey = ImGui::IsWindowHovered() && !ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_F);
+
+		if (ImGui::Button("Focus selected") || (hasFreeCamera && focusKey))
+		{
+			FocusFreeCameraOnEntity(state, state.selectedEntity);
+			persistFreeCamera();
+		}
+
+		ImGui::SameLine();
+
+		if (ImGui::Button("Set as scene camera"))
+		{
+			SetSceneCameraFromFreeCamera(state);
+		}
+
+		ImGui::EndDisabled();
 
 		ImGui::Separator();
 
@@ -192,7 +296,7 @@ void buki::SceneViewPanel::Render(EditorState& state)
 		if (imageAvailable)
 		{
 			state.scenePreviewSession.hovered = ImGui::IsItemHovered();
-
+			DrawCameraGizmos(state);
 			if (!state.scenePreviewSession.path.empty())
 			{
 				UpdateEditorViewportNavigation(
@@ -214,8 +318,7 @@ void buki::SceneViewPanel::Render(EditorState& state)
 
 		if (ImGui::BeginDragDropTarget())
 		{
-			if (const ImGuiPayload* payload =
-				ImGui::AcceptDragDropPayload("PREFAB"))
+			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("PREFAB"))
 			{
 				const char* droppedPath =
 					static_cast<const char*>(payload->Data);

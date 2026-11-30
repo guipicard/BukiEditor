@@ -247,6 +247,127 @@ void buki::EditorLayer::DrawPlayControls()
 	ImGui::SameLine();
 }
 
+void buki::EditorLayer::DrawProjectSettings()
+{
+	if (!ImGui::Begin("Project Settings", &showProjectSettings))
+	{
+		ImGui::End();
+		return;
+	}
+
+	ProjectSettings& project = Engine::Get().Project();
+
+	ImGui::SeparatorText("Scenes in build");
+	ImGui::TextDisabled("Order matters: LoadNextScene() follows this list.");
+
+	const bool hasSelection = !state.selectedScenePath.empty();
+	const std::string selectedName = hasSelection ? state.selectedScenePath.stem().string() : std::string();
+
+	ImGui::BeginDisabled(!hasSelection || project.Contains(selectedName));
+
+	if (ImGui::Button("Add selected scene"))
+	{
+		project.scenes.push_back(selectedName);
+
+		if (project.scenes.size() == 1)
+		{
+			project.startScene = selectedName;
+		}
+	}
+
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	ImGui::TextDisabled("%s", hasSelection ? selectedName.c_str() : "Select a scene in the Content Browser");
+
+	int removeIndex = -1;
+	int moveFrom = -1;
+	int moveTo = -1;
+	const int count = static_cast<int>(project.scenes.size());
+
+	for (int i = 0; i < count; ++i)
+	{
+		ImGui::PushID(i);
+
+		const bool isStart = project.scenes[i] == project.startScene;
+
+		ImGui::Text("%d", i);
+		ImGui::SameLine(40.0f);
+		ImGui::TextUnformatted(project.scenes[i].c_str());
+		ImGui::SameLine(260.0f);
+
+		if (ImGui::SmallButton("Up") && i > 0)
+		{
+			moveFrom = i;
+			moveTo = i - 1;
+		}
+
+		ImGui::SameLine();
+
+		if (ImGui::SmallButton("Down") && i + 1 < count)
+		{
+			moveFrom = i;
+			moveTo = i + 1;
+		}
+
+		ImGui::SameLine();
+
+		if (ImGui::SmallButton(isStart ? "Start *" : "Set start"))
+		{
+			project.startScene = project.scenes[i];
+		}
+
+		ImGui::SameLine();
+
+		if (ImGui::SmallButton("Remove"))
+		{
+			removeIndex = i;
+		}
+
+		ImGui::PopID();
+	}
+
+	if (moveFrom >= 0)
+	{
+		std::swap(project.scenes[moveFrom], project.scenes[moveTo]);
+	}
+
+	if (removeIndex >= 0)
+	{
+		project.scenes.erase(project.scenes.begin() + removeIndex);
+
+		if (!project.Contains(project.startScene) && !project.scenes.empty())
+		{
+			project.startScene = project.scenes.front();
+		}
+	}
+
+	ImGui::SeparatorText("Display");
+	ImGui::SetNextItemWidth(100.0f);
+	ImGui::InputInt("Reference width", &project.referenceWidth);
+	ImGui::SetNextItemWidth(100.0f);
+	ImGui::InputInt("Reference height", &project.referenceHeight);
+	project.referenceWidth = std::max(project.referenceWidth, 1);
+	project.referenceHeight = std::max(project.referenceHeight, 1);
+
+	ImGui::TextDisabled("Aspect mode: %s (used by the camera step)", project.aspectMode.c_str());
+
+	ImGui::Separator();
+
+	if (ImGui::Button("Save"))
+	{
+		if (project.Save("ProjectSettings.json"))
+		{
+			console.Add(ConsoleLevel::Info, "Editor", "Saved ProjectSettings.json");
+		}
+		else
+		{
+			console.Add(ConsoleLevel::Error, "Editor", "Failed to save ProjectSettings.json");
+		}
+	}
+
+	ImGui::End();
+}
+
 void buki::EditorLayer::Render()
 {
 
@@ -254,33 +375,25 @@ void buki::EditorLayer::Render()
 
 	DrawDockspace();
 
-	if (state.showHierarchy)
-	{
-		hierarchyPanel.Render(state);
-	}
-	if (state.showInspector)
-	{
-		inspectorPanel.Render(state);
-	}
-	if (state.showSceneView)
-	{
-		sceneViewPanel.Render(state);
-	}
+	if (state.showHierarchy) hierarchyPanel.Render(state);
+	
+	if (state.showInspector) inspectorPanel.Render(state);
+	
+	if (state.showSceneView) sceneViewPanel.Render(state);
 
 	state.assetEditorWindows.DrawWindows();
 	state.assetEditorWindows.RemoveClosedWindows();
 
 	RenderSceneViewport();
 
-	if (state.showContentBrowser)
-		contentBrowserPanel.Render(state);
+	if (state.showContentBrowser) contentBrowserPanel.Render(state);
 
-	if (showConsole) 
-		console.Draw(&showConsole);
+	if (showConsole) console.Draw(&showConsole);
 
+	if (showProjectSettings) DrawProjectSettings();
 
-	if (state.showDemoWindow)
-		ImGui::ShowDemoWindow(&state.showDemoWindow);
+	if (state.showDemoWindow) ImGui::ShowDemoWindow(&state.showDemoWindow);
+
 }
 
 void buki::EditorLayer::RenderSceneViewport()
@@ -495,6 +608,11 @@ void buki::EditorLayer::DrawMenuBar()
 	else
 	{
 		ImGui::Text("Scene: %s", state.selectedScenePath.filename().string().c_str());
+		if (!Engine::Get().Project().Contains(state.selectedScenePath.stem().string()))
+		{
+			ImGui::SameLine();
+			ImGui::TextDisabled("(not in build)");
+		}
 	}
 
 	ImGui::Separator();

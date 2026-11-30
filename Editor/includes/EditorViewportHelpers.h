@@ -3,12 +3,49 @@
 #include "imgui_internal.h"
 #include "EditorState.h"
 #include "EditorAssetEntries.h"
+#include "Engine.h"
+#include "Entity.h"
 #include <glad/glad.h>
 #include <cmath>
 #include <algorithm>
 
 namespace buki
 {
+    static void ResetFreeCameraZoom(EditorState& state)
+    {
+        state.scenePreviewSession.cameraSettings.zoom = 1.0f;
+    }
+
+    static void FocusFreeCameraOnEntity(EditorState& state, Entity* entity)
+    {
+        if (entity == nullptr)
+        {
+            return;
+        }
+
+        const Vector2 position = entity->Tm().GetPosition();
+
+        auto& settings = state.scenePreviewSession.cameraSettings;
+        settings.position.x = position.x;
+        settings.position.y = position.y;
+    }
+
+    static void SetSceneCameraFromFreeCamera(EditorState& state)
+    {
+        Camera2D* camera = Engine::Get().GetActiveCameraPtr();
+
+        if (camera == nullptr)
+        {
+            return;
+        }
+
+        const auto& settings = state.scenePreviewSession.cameraSettings;
+        camera->position = { settings.position.x, settings.position.y };
+        camera->zoom = settings.zoom;
+        state.MarkSceneDirty();
+    }
+
+
     static void DrawViewportTexture(
         unsigned int texture,
         int framebufferWidth,

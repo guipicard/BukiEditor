@@ -189,11 +189,87 @@ void buki::OpenGLGraphics::Shutdown()
 	TTF_Quit();
 }
 
+void buki::OpenGLGraphics::SetLogicalResolution(int width, int height, bool keepAspect)
+{
+	m_LogicalWidth = width;
+	m_LogicalHeight = height;
+	m_KeepAspect = keepAspect;
+	Resize(m_ViewportWidth, m_ViewportHeight);
+}
+
+void buki::OpenGLGraphics::Resize(int width, int height)
+{
+	m_ViewportWidth = width;
+	m_ViewportHeight = height;
+	UpdateProjection();
+	glViewport(m_ViewX, m_ViewY, m_ViewW, m_ViewH);
+}
+
+void buki::OpenGLGraphics::UpdateProjection()
+{
+	float projectionWidth = static_cast<float>(m_ViewportWidth);
+	float projectionHeight = static_cast<float>(m_ViewportHeight);
+
+	m_ViewX = 0;
+	m_ViewY = 0;
+	m_ViewW = m_ViewportWidth;
+	m_ViewH = m_ViewportHeight;
+
+	if (m_LogicalWidth > 0 && m_LogicalHeight > 0 && m_ViewportWidth > 0 && m_ViewportHeight > 0)
+	{
+		projectionWidth = static_cast<float>(m_LogicalWidth);
+		projectionHeight = static_cast<float>(m_LogicalHeight);
+
+		if (m_KeepAspect)
+		{
+			const float scale = std::min(static_cast<float>(m_ViewportWidth) / m_LogicalWidth, static_cast<float>(m_ViewportHeight) / m_LogicalHeight);
+			m_ViewW = static_cast<int>(m_LogicalWidth * scale);
+			m_ViewH = static_cast<int>(m_LogicalHeight * scale);
+			m_ViewX = (m_ViewportWidth - m_ViewW) / 2;
+			m_ViewY = (m_ViewportHeight - m_ViewH) / 2;
+		}
+	}
+
+	m_Projection = glm::ortho(0.0f, projectionWidth, projectionHeight, 0.0f, -1.0f, 1.0f);
+}
+
 void buki::OpenGLGraphics::BeginFrame()
 {
+	const bool letterboxed = m_ViewW != m_ViewportWidth || m_ViewH != m_ViewportHeight;
+
+	glDisable(GL_SCISSOR_TEST);
 	glViewport(0, 0, m_ViewportWidth, m_ViewportHeight);
+
+	if (letterboxed)
+	{
+		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+		glClear(GL_COLOR_BUFFER_BIT);
+	}
+
+	glViewport(m_ViewX, m_ViewY, m_ViewW, m_ViewH);
+
+	if (letterboxed)
+	{
+		glEnable(GL_SCISSOR_TEST);
+		glScissor(m_ViewX, m_ViewY, m_ViewW, m_ViewH);
+	}
+
 	glClearColor(m_ClearColorR, m_ClearColorG, m_ClearColorB, m_ClearColorA);
 	glClear(GL_COLOR_BUFFER_BIT);
+}
+
+glm::vec2 buki::OpenGLGraphics::WindowToLogical(const glm::vec2& windowPixels) const
+{
+	if (m_LogicalWidth <= 0 || m_LogicalHeight <= 0 || m_ViewW <= 0 || m_ViewH <= 0)
+	{
+		return windowPixels;
+	}
+
+	const float scaleX = static_cast<float>(m_LogicalWidth) / static_cast<float>(m_ViewW);
+	const float scaleY = static_cast<float>(m_LogicalHeight) / static_cast<float>(m_ViewH);
+	const float viewTop = static_cast<float>(m_ViewportHeight - (m_ViewY + m_ViewH));
+
+	return { (windowPixels.x - static_cast<float>(m_ViewX)) * scaleX, (windowPixels.y - viewTop) * scaleY };
 }
 
 void buki::OpenGLGraphics::EndFrame()
@@ -202,14 +278,6 @@ void buki::OpenGLGraphics::EndFrame()
 	{
 		m_Platform->SwapBuffers();
 	}
-}
-
-void buki::OpenGLGraphics::Resize(int width, int height)
-{
-	m_ViewportWidth = width;
-	m_ViewportHeight = height;
-	glViewport(0, 0, m_ViewportWidth, m_ViewportHeight);
-	UpdateProjection();
 }
 
 void buki::OpenGLGraphics::DrawQuad(
@@ -1339,17 +1407,6 @@ void buki::OpenGLGraphics::DestroyQuadBuffers()
 	}
 }
 
-void buki::OpenGLGraphics::UpdateProjection()
-{
-	m_Projection = glm::ortho(
-		0.0f,
-		static_cast<float>(m_ViewportWidth),
-		static_cast<float>(m_ViewportHeight),
-		0.0f,
-		-1.0f,
-		1.0f
-	);
-}
 
 buki::UVRect buki::OpenGLGraphics::BuildUVRect(
 	const RectF& sourceRectPixels,

@@ -15,6 +15,7 @@
 #include "Graphics/FontManager.h"
 #include "ScriptFunctionRegistry.h"
 #include "AssetManager.h"
+#include "ProjectSettings.h"
 
 #include "DebugFeatures.h"
 #if BUKI_ENABLE_DEBUG_UI
@@ -62,6 +63,7 @@ namespace buki {
         const Camera2D& GetActiveCamera() const { return m_Camera; }
         Camera2D* GetActiveCameraPtr() { return &m_Camera; }
         AssetManager& Assets() { return *m_AssetManager; }
+        ProjectSettings& Project() { return m_ProjectSettings; }
 
         bool HasWorld() const { return m_World != nullptr; }
         IWorld* GetWorldPtr() const { return m_World.get(); }
@@ -83,7 +85,9 @@ namespace buki {
         void FixedUpdate(const float dt);
         void Update(float dt);
         void Render(float alpha);
+        void ApplyDisplaySettings();
 
+        bool m_ExpandViewport = false;
         bool m_IsInit = false;
         static constexpr Uint32 TARGET_FPS = 60;
         static constexpr Uint32 MS_PER_FRAME = 1000 / TARGET_FPS;
@@ -100,12 +104,14 @@ namespace buki {
         Scope<IInput> m_Input;
         Scope<IWorld> m_World;
         Scope<PhysicsService> m_Physics;
-        Camera2D m_Camera;
         Scope<IAudio> m_Audio;
 
         Scope<TextureManager> m_TextureManager;
         Scope<FontManager> m_FontManager;
         Scope<AssetManager> m_AssetManager;
+
+        Camera2D m_Camera;
+        ProjectSettings m_ProjectSettings;
 
 #if BUKI_ENABLE_DEBUG_UI
         void InitializeDebugUI();

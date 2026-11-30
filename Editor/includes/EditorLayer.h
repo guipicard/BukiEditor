@@ -41,6 +41,7 @@ namespace buki
 		void UpdatePlay();
 		void CleanupPlayScene();
 		void DrawPlayControls();
+		void DrawProjectSettings();
 
 		EditorConsole console;
 		GameProcess buildProcess;
@@ -48,6 +49,7 @@ namespace buki
 		PlayState playState = PlayState::Idle;
 		bool buildBeforePlay = true;
 		bool showConsole = true;
+		bool showProjectSettings = false;
 		std::string playScenePath;
 
 

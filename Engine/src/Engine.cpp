@@ -8,6 +8,8 @@
 #include "Core/WorldService.h"
 #include "Core/SDL_Audio.h"
 #include "PhysicsService.h"
+#include "CameraComponent.h"
+
 
 using namespace buki;
 
@@ -52,7 +54,7 @@ bool Engine::Init(const std::string& title, int w, int h)
 #endif
 	m_AssetManager = MakeScope<AssetManager>();
 	m_AssetManager->SetRoot("../Deployment");
-
+	m_ProjectSettings.Load("ProjectSettings.json");
 	m_Physics->InitPhysics();
 
 	m_IsInit = true;
@@ -62,140 +64,157 @@ bool Engine::Init(const std::string& title, int w, int h)
 #if BUKI_ENABLE_DEBUG_UI
 void Engine::InitializeDebugUI()
 {
-    SDLPlatform* platform = dynamic_cast<SDLPlatform*>(m_Platform.get());
+	SDLPlatform* platform = dynamic_cast<SDLPlatform*>(m_Platform.get());
 
-    if (platform == nullptr || m_DebugUI == nullptr)
-    {
-        return;
-    }
+	if (platform == nullptr || m_DebugUI == nullptr)
+	{
+		return;
+	}
 
-    if (!m_DebugUI->Initialize(platform->GetWindow(), platform->GetGLContext()))
-    {
-        m_Console->LogError("Debug UI initialization failed");
-        return;
-    }
+	if (!m_DebugUI->Initialize(platform->GetWindow(), platform->GetGLContext()))
+	{
+		m_Console->LogError("Debug UI initialization failed");
+		return;
+	}
 
-    DebugUI* debugUI = m_DebugUI.get();
-    platform->SetEventObserver([debugUI](const void* event) { debugUI->ProcessEvent(event); });
+	DebugUI* debugUI = m_DebugUI.get();
+	platform->SetEventObserver([debugUI](const void* event) { debugUI->ProcessEvent(event); });
 }
 
 void Engine::ShutdownDebugUI()
 {
-    if (SDLPlatform* platform = dynamic_cast<SDLPlatform*>(m_Platform.get()))
-    {
-        platform->SetEventObserver(nullptr);
-    }
+	if (SDLPlatform* platform = dynamic_cast<SDLPlatform*>(m_Platform.get()))
+	{
+		platform->SetEventObserver(nullptr);
+	}
 
-    if (m_DebugUI != nullptr)
-    {
-        m_DebugUI->Shutdown();
-        m_DebugUI.reset();
-    }
+	if (m_DebugUI != nullptr)
+	{
+		m_DebugUI->Shutdown();
+		m_DebugUI.reset();
+	}
 }
 #endif
 
 void Engine::Start()
 {
-    if (!m_IsInit)
-    {
-        if (!Init("Buki Engine", 1920, 1080))
-        {
-            return;
-        }
-    }
+	if (!m_IsInit)
+	{
+		if (!Init("Buki Engine", 1920, 1080))
+		{
+			return;
+		}
+	}
 
 #if BUKI_ENABLE_DEBUG_UI
-    InitializeDebugUI();
+	InitializeDebugUI();
 #endif
+	ApplyDisplaySettings();
 
-    m_Console->LogSuccess("Buki initialized");
+	m_Console->LogSuccess("Buki initialized");
 
-    Uint64 lastTime = SDL_GetTicks();
-    Uint64 accumulator = 0;
-    Uint64 fixedAccumulator = 0;
+	Uint64 lastTime = SDL_GetTicks();
+	Uint64 accumulator = 0;
+	Uint64 fixedAccumulator = 0;
 
-    Uint32 frameCount = 0;
-    Uint32 physicsCount = 0;
-    Uint64 fpsLastTime = lastTime;
+	Uint32 frameCount = 0;
+	Uint32 physicsCount = 0;
+	Uint64 fpsLastTime = lastTime;
 
-    while (Platform().IsRunning())
-    {
-        const Uint64 currentTime = SDL_GetTicks();
-        const Uint64 elapsed = currentTime - lastTime;
-        lastTime = currentTime;
+	while (Platform().IsRunning())
+	{
+		const Uint64 currentTime = SDL_GetTicks();
+		const Uint64 elapsed = currentTime - lastTime;
+		lastTime = currentTime;
 
-        accumulator += elapsed;
-        fixedAccumulator += elapsed;
+		accumulator += elapsed;
+		fixedAccumulator += elapsed;
 
-        ProcessInput();
+		ProcessInput();
 
 #if BUKI_ENABLE_DEBUG_UI
-        if (m_DebugUI != nullptr)
-        {
-            m_DebugUI->BeginFrame();
-        }
+		if (m_DebugUI != nullptr)
+		{
+			m_DebugUI->BeginFrame();
+		}
 #endif
 
-        bool consumedTransientInputs = false;
+		bool consumedTransientInputs = false;
 
-        while (accumulator >= MS_PER_FRAME)
-        {
-            Update(static_cast<float>(MS_PER_FRAME) * 0.001f * m_TimeScale);
+		while (accumulator >= MS_PER_FRAME)
+		{
+			Update(static_cast<float>(MS_PER_FRAME) * 0.001f * m_TimeScale);
 
-            if (!consumedTransientInputs)
-            {
-                Input().ConsumeTransientInputs();
-                consumedTransientInputs = true;
-            }
+			if (!consumedTransientInputs)
+			{
+				Input().ConsumeTransientInputs();
+				consumedTransientInputs = true;
+			}
 
-            accumulator -= MS_PER_FRAME;
-        }
+			accumulator -= MS_PER_FRAME;
+		}
 
-        while (fixedAccumulator >= FIXED_TIMESTEP)
-        {
-            FixedUpdate(static_cast<float>(FIXED_TIMESTEP) * 0.001f * m_TimeScale);
-            fixedAccumulator -= FIXED_TIMESTEP;
-            ++physicsCount;
-        }
+		while (fixedAccumulator >= FIXED_TIMESTEP)
+		{
+			FixedUpdate(static_cast<float>(FIXED_TIMESTEP) * 0.001f * m_TimeScale);
+			fixedAccumulator -= FIXED_TIMESTEP;
+			++physicsCount;
+		}
 
-        const float alpha = static_cast<float>(accumulator) / static_cast<float>(MS_PER_FRAME);
-        Render(alpha);
+		const float alpha = static_cast<float>(accumulator) / static_cast<float>(MS_PER_FRAME);
+		Render(alpha);
 
-        ++frameCount;
+		++frameCount;
 
-        if (currentTime - fpsLastTime >= 1000)
-        {
-            m_CurrentFPS = static_cast<int>(frameCount);
-            m_CurrentPPS = static_cast<int>(physicsCount);
-            frameCount = 0;
-            physicsCount = 0;
-            fpsLastTime = currentTime;
-        }
+		if (currentTime - fpsLastTime >= 1000)
+		{
+			m_CurrentFPS = static_cast<int>(frameCount);
+			m_CurrentPPS = static_cast<int>(physicsCount);
+			frameCount = 0;
+			physicsCount = 0;
+			fpsLastTime = currentTime;
+		}
 
-        const Uint64 frameTime = SDL_GetTicks() - currentTime;
+		const Uint64 frameTime = SDL_GetTicks() - currentTime;
 
-        if (frameTime < MS_PER_FRAME)
-        {
-            SDL_Delay(static_cast<Uint32>(MS_PER_FRAME - frameTime));
-        }
-    }
+		if (frameTime < MS_PER_FRAME)
+		{
+			SDL_Delay(static_cast<Uint32>(MS_PER_FRAME - frameTime));
+		}
+	}
 
-    Shutdown();
+	Shutdown();
 }
 
 void Engine::Render(float alpha)
 {
-    m_Graphics->BeginFrame();
-    m_World->Render(alpha);
+	CameraComponent::ApplyActiveCamera(m_Camera);
+	m_Graphics->BeginFrame();
+	m_World->Render(alpha);
 
 #if BUKI_ENABLE_DEBUG_UI
-    if (m_DebugUI != nullptr)
-    {
-        m_DebugUI->Render();
-    }
+	if (m_DebugUI != nullptr)
+	{
+		m_DebugUI->Render();
+	}
 #endif
 
-    m_Graphics->EndFrame();
+	m_Graphics->EndFrame();
+}
+
+void Engine::ApplyDisplaySettings()
+{
+	const ProjectSettings& project = m_ProjectSettings;
+
+	if (project.aspectMode == "expand")
+	{
+		m_ExpandViewport = true;
+		return;
+	}
+
+	m_Graphics->SetLogicalResolution(project.referenceWidth, project.referenceHeight, true);
+	m_Camera.viewportWidth = static_cast<float>(project.referenceWidth);
+	m_Camera.viewportHeight = static_cast<float>(project.referenceHeight);
 }
 
 void Engine::SetTimeScale(float scale)
@@ -212,6 +231,12 @@ void Engine::ProcessInput()
 	if (m_Graphics != nullptr)
 	{
 		m_Graphics->Resize(Platform().GetDrawableWidth(), Platform().GetDrawableHeight());
+	}
+
+	if (m_ExpandViewport)
+	{
+		m_Camera.viewportWidth = static_cast<float>(Platform().GetDrawableWidth());
+		m_Camera.viewportHeight = static_cast<float>(Platform().GetDrawableHeight());
 	}
 }
 
@@ -236,7 +261,7 @@ void Engine::Update(float dt)
 void Engine::Shutdown()
 {
 #if BUKI_ENABLE_DEBUG_UI
-    ShutdownDebugUI();
+	ShutdownDebugUI();
 #endif
 
 	m_Audio->Destroy();

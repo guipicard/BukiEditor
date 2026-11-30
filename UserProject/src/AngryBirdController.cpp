@@ -28,8 +28,8 @@ void buki::AngryBirdController::Start()
 			buttonsInScene.push_back(e->GetComponent<Button>());
 		}
 	}
-	m_Entity->GetComponent<Sprite>()->SetFlipX(true);
-	m_Entity->GetComponent<Sprite>()->SetFlipY(true);
+
+	
 }
 
 void buki::AngryBirdController::Destroy()
@@ -93,6 +93,8 @@ void buki::AngryBirdController::Update(const float dt)
 			t.SetPosition(slignPos);
 		}
 	}
+
+	
 }
 
 void buki::AngryBirdController::OnCollisionEnter(Entity* other)

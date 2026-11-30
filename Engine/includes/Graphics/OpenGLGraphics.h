@@ -19,6 +19,8 @@ namespace buki
 		void BeginFrame() override;
 		void EndFrame() override;
 		void Resize(int width, int height) override;
+		void SetLogicalResolution(int width, int height, bool keepAspect) override;
+		glm::vec2 WindowToLogical(const glm::vec2& windowPixels) const override;
 
 		void DrawQuad(
 			const Camera2D& camera,
@@ -210,5 +212,13 @@ namespace buki
 		const unsigned char whitePixel[4] = { 255, 255, 255, 255 };
 
 		glm::vec2 m_CameraPosition{ 0.0f, 0.0f };
+
+		int m_LogicalWidth = 0;
+		int m_LogicalHeight = 0;
+		bool m_KeepAspect = true;
+		int m_ViewX = 0;
+		int m_ViewY = 0;
+		int m_ViewW = 0;
+		int m_ViewH = 0;
 	};
 }

@@ -11,6 +11,7 @@
 #include "Text.h"
 #include "Button.h"
 #include "TileLayer.h"
+#include "CameraComponent.h"
 
 void buki::RegisterEngineComponents()
 {
@@ -23,4 +24,5 @@ void buki::RegisterEngineComponents()
 	REGISTER_COMPONENT_EXPLICIT(Circle, "Circle");
 	REGISTER_COMPONENT_EXPLICIT(Button, "Button");
 	REGISTER_COMPONENT_EXPLICIT(Animator, "Animator");
+	REGISTER_COMPONENT_EXPLICIT(CameraComponent, "CameraComponent");
 }

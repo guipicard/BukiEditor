@@ -134,25 +134,30 @@ std::vector<buki::Entity*> buki::WorldService::FindAll(std::string _name)
 void buki::WorldService::Load(const std::string& scene)
 {
 	Unload();
-	if (m_Scenes.count(scene) > 0)
+
+	std::string resolved = scene;
+
+	if (m_Scenes.count(resolved) == 0)
 	{
-		m_CurrentScene = m_Scenes[scene];
-		SetCurrentSceneName(scene);
-		m_CurrentScenePath.clear();
-		m_SceneSource = SceneSource::Registered;
-		m_CurrentScene->Load();
-		m_CurrentScene->OnStart();
+		resolved = Engine::Get().Project().startScene;
+		Engine::Get().Log().LogError("Scene " + scene + " is not in the project scene list, loading " + resolved + " instead.");
 	}
-	else
+
+	auto it = m_Scenes.find(resolved);
+
+	if (it == m_Scenes.end() || it->second == nullptr)
 	{
-		Engine::Get().Log().LogError("Scene " + scene + " not found, loading Menu scene instead.");
-		m_CurrentScene = m_Scenes["Menu"];
-		SetCurrentSceneName("Menu");
-		m_CurrentScenePath.clear();
-		m_SceneSource = SceneSource::Registered;
-		m_CurrentScene->Load();
-		m_CurrentScene->OnStart();
+		Engine::Get().Log().LogError("Start scene " + resolved + " is not registered. Nothing loaded.");
+		m_SceneToLoad.clear();
+		return;
 	}
+
+	m_CurrentScene = it->second;
+	SetCurrentSceneName(resolved);
+	m_CurrentScenePath.clear();
+	m_SceneSource = SceneSource::Registered;
+	m_CurrentScene->Load();
+	m_CurrentScene->OnStart();
 
 	m_SceneToLoad.clear();
 }
@@ -355,14 +360,14 @@ void buki::WorldService::LoadNextScene()
 
 	if (currentIndex == -1 || m_ScenesByName.empty())
 	{
-		SetLoadScene("Menu");
+		SetLoadScene(Engine::Get().Project().startScene);
 		return;
 	}
 
 	int nextIndex = currentIndex + 1;
 	if (nextIndex >= static_cast<int>(m_ScenesByName.size()))
 	{
-		SetLoadScene("Menu");
+		SetLoadScene(Engine::Get().Project().startScene);
 		return;
 	}
 

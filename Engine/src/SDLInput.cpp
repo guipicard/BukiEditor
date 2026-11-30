@@ -130,10 +130,27 @@ namespace buki
 
     void SDLInput::GetMousePositionWorld(float* x, float* y) const
     {
-		glm::vec2 worldPos = ScreenToWorld(glm::vec2{ static_cast<float>(m_MouseX), static_cast<float>(m_MouseY) }, Engine::Get().GetActiveCamera());
+        Engine& engine = Engine::Get();
+
+        glm::vec2 pixels{ static_cast<float>(m_MouseX), static_cast<float>(m_MouseY) };
+
+        const int windowWidth = engine.Platform().GetWindowWidth();
+        const int windowHeight = engine.Platform().GetWindowHeight();
+
+        if (windowWidth > 0 && windowHeight > 0)
+        {
+            pixels.x *= static_cast<float>(engine.Platform().GetDrawableWidth()) / static_cast<float>(windowWidth);
+            pixels.y *= static_cast<float>(engine.Platform().GetDrawableHeight()) / static_cast<float>(windowHeight);
+        }
+
+        pixels = engine.Graphics().WindowToLogical(pixels);
+
+        const glm::vec2 worldPos = ScreenToWorld(pixels, engine.GetActiveCamera());
+
         if (x) *x = worldPos.x;
-		if (y) *y = worldPos.y;
+        if (y) *y = worldPos.y;
     }
+
     void SDLInput::SetGameplayInputBlocked(bool blockMouse, bool blockKeyboard)
     {
         m_BlockMouse = blockMouse;

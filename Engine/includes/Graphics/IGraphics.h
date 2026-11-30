@@ -158,5 +158,8 @@ namespace buki
 		virtual Vector2 MeasureText(
 			const Font2D& font,
 			const std::string& text) const = 0;
+
+		virtual void SetLogicalResolution(int width, int height, bool keepAspect) = 0;
+		virtual glm::vec2 WindowToLogical(const glm::vec2& windowPixels) const = 0;
 	};
 }
