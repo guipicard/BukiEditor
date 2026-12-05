@@ -1,12 +1,10 @@
 {
     "camera": {
         "position": {
-            "x": -1.6743760108947754,
-            "y": 0.5694418549537659
+            "x": -0.03199093043804169,
+            "y": 3.3390305042266846
         },
-        "viewportHeight": 720.0,
-        "viewportWidth": 1280.0,
-        "zoom": 2.1767661571502686
+        "zoom": 1.6459486484527588
     },
     "entities": {
         "Button": {
@@ -83,7 +81,7 @@
                 "y": 0.0
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 2.6600000858306885,
                 "y": 1.0199999809265137
             },
@@ -101,7 +99,7 @@
                     "def": {
                         "density": 1.0,
                         "fillColor": {
-                            "a": 0.30000001192092896,
+                            "a": 0.3019607961177826,
                             "b": 1.0,
                             "g": 1.0,
                             "r": 0.0
@@ -134,17 +132,43 @@
                         }
                     },
                     "type": 2
+                },
+                "Sprite": {
+                    "color": {
+                        "a": 0.47058823704719543,
+                        "b": 1.0,
+                        "g": 1.0,
+                        "r": 1.0
+                    },
+                    "flipX": false,
+                    "flipY": false,
+                    "path": "../deployment/assets/kenney/physics assets/png/aliens/alienblue_round.png",
+                    "positionOffset": {
+                        "x": -2.0,
+                        "y": 0.0
+                    },
+                    "size": {
+                        "x": 1.0,
+                        "y": 1.0
+                    },
+                    "sourceRectPixels": {
+                        "h": 0.0,
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "useSourceRect": false
                 }
             },
             "enable": true,
             "layer": "",
             "physics": true,
             "position": {
-                "x": 0.0,
+                "x": 1.600000023841858,
                 "y": 2.9000000953674316
             },
-            "rotation": -2.7269251346588135,
-            "size": {
+            "rotation": 0.0,
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -187,7 +211,7 @@
                 "y": 0.0
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -235,6 +259,32 @@
                     },
                     "type": 2
                 },
+                "Sprite": {
+                    "color": {
+                        "a": 0.47058823704719543,
+                        "b": 1.0,
+                        "g": 1.0,
+                        "r": 1.0
+                    },
+                    "flipX": false,
+                    "flipY": false,
+                    "path": "../deployment/assets/kenney/physics assets/png/aliens/alienblue_round.png",
+                    "positionOffset": {
+                        "x": 1.7000000476837158,
+                        "y": 0.699999988079071
+                    },
+                    "size": {
+                        "x": 1.0,
+                        "y": 1.0
+                    },
+                    "sourceRectPixels": {
+                        "h": 0.0,
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "useSourceRect": false
+                },
                 "Text": {
                     "centerX": true,
                     "centerY": true,
@@ -260,8 +310,8 @@
                 "x": -3.799999952316284,
                 "y": 2.200000047683716
             },
-            "rotation": -2.3882880210876465,
-            "size": {
+            "rotation": 0.0,
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },

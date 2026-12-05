@@ -65,6 +65,8 @@ namespace buki {
         AssetManager& Assets() { return *m_AssetManager; }
         ProjectSettings& Project() { return m_ProjectSettings; }
 
+        void SetLogger(Scope<ILogger> logger) { m_Console = std::move(logger); }
+
         bool HasWorld() const { return m_World != nullptr; }
         IWorld* GetWorldPtr() const { return m_World.get(); }
 
@@ -86,7 +88,9 @@ namespace buki {
         void Update(float dt);
         void Render(float alpha);
         void ApplyDisplaySettings();
+        void EnforceCameraViewport();
 
+        bool m_KeepViewport = false;
         bool m_ExpandViewport = false;
         bool m_IsInit = false;
         static constexpr Uint32 TARGET_FPS = 60;

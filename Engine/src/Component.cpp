@@ -407,6 +407,30 @@ void buki::Component::Deserialize(const json& doc)
 	}
 }
 
+void buki::Component::MarkDirty()
+{
+	m_Dirty = true;
+
+	if (m_Entity != nullptr)
+	{
+		m_Entity->NotifyComponentDirty();
+	}
+}
+
+void buki::Component::RefreshNow()
+{
+	m_Dirty = false;
+	Refresh();
+}
+
+void buki::Component::RefreshIfDirty()
+{
+	if (m_Dirty)
+	{
+		RefreshNow();
+	}
+}
+
 buki::IInput& buki::Component::Input() const
 {
 	return Engine::Get().Input();

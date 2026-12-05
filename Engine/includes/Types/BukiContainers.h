@@ -34,7 +34,7 @@ namespace buki
 
 	struct RectF {
 		float x, y, w, h;
-		bool operator!=(RectF other) { return x != other.x && y != other.y && w != other.w && h != other.h; }
+		bool operator!=(const RectF& other) const { return x != other.x || y != other.y || w != other.w || h != other.h; }
 	};
 	
 	struct UVRect
@@ -259,22 +259,24 @@ namespace buki
 	public:
 		Transform() = default;
 		~Transform() = default;
-		// Add move/copy constructors if needed
-		//Transform(const Transform&) = default;
 
-		void UpdateState(const Vector2& _pos, Rot _rot, const Vector2& _size) { position = _pos; rotation = _rot; }
+		void UpdateState(const Vector2& _pos, Rot _rot, const Vector2& _scale) { position = _pos; rotation = _rot; scale = _scale; }
 
 		Vector2 GetPosition() const { return position; }
 		Rot GetRotation() const { return rotation; }
-		Vector2 GetSize() const { return size; }
-		// Setters
-		void SetPosition(const Vector2& _pos) { position = _pos; }
-		void SetRotation(Rot _rot) { rotation = _rot; }
-		void SetRotation(float _rot) { rotation.SetRadians(_rot); }
-		void SetSize(const Vector2& _size) { size = _size; }
+		Vector2 GetScale() const { return scale; }
+
+		void SetPosition(const Vector2& pos) { position = pos; }
+		void SetRotation(Rot rot) { rotation = rot; }
+		void SetRotation(float radians) { rotation.SetRadians(radians); }
+		void SetScale(const Vector2& _scale) { scale = _scale; }
+
+		[[deprecated("Transform size was replaced by scale")]] Vector2 GetSize() const { return scale; }
+		[[deprecated("Transform size was replaced by scale")]] void SetSize(const Vector2& value) { scale = value; }
+
 	private:
-		Vector2 position = { 0.0f,0.0f };
+		Vector2 position = { 0.0f, 0.0f };
 		Rot rotation = Rot();
-		Vector2 size = { 1.0f,1.f };
+		Vector2 scale = { 1.0f, 1.0f };
 	};
 }

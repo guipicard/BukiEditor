@@ -1,25 +1,54 @@
 #include "Engine.h"
 
-#include "Core/LogConsole.h"
-#include "Core/LogFile.h"
+#include "LogConsole.h"
+#include "LogFile.h"
 #include "Platform/SDLPlatform.h"
 #include "Graphics/OpenGLGraphics.h"
-#include "Core/SDLInput.h"
-#include "Core/WorldService.h"
-#include "Core/SDL_Audio.h"
+#include "SDLInput.h"
+#include "WorldService.h"
+#include "SDL_Audio.h"
 #include "PhysicsService.h"
 #include "CameraComponent.h"
+#include "LogStdout.h"
 
+#include <cstdlib>
+#include <cstring>
 
 using namespace buki;
 
+namespace
+{
+	bool HasLaunchArgument(const char* name)
+	{
+		for (int i = 1; i < __argc; ++i)
+		{
+			if (std::strcmp(__argv[i], name) == 0)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+}
+
 bool Engine::Init(const std::string& title, int w, int h)
 {
+	if (m_Console == nullptr)
+	{
+		if (HasLaunchArgument("--editor-log"))
+		{
+			m_Console = MakeScope<LogStdout>();
+		}
+		else
+		{
 #if _DEBUG
-	m_Console = MakeScope<LogConsole>();
+			m_Console = MakeScope<LogConsole>();
 #else
-	m_Console = new LogFile("./assets/LogFile.txt");
+			m_Console = MakeScope<LogFile>("./assets/LogFile.txt");
 #endif
+		}
+	}
 
 	m_Console->LogSuccess("Logger initialized");
 
@@ -29,6 +58,7 @@ bool Engine::Init(const std::string& title, int w, int h)
 		m_Console->LogSdlError();
 		return false;
 	}
+	m_Console->LogSuccess("Platform initialized");
 
 	m_Graphics = MakeScope<OpenGLGraphics>();
 	if (!m_Graphics->Initialize(*m_Platform))
@@ -36,6 +66,7 @@ bool Engine::Init(const std::string& title, int w, int h)
 		m_Console->LogError("Graphics initialization failed");
 		return false;
 	}
+	m_Console->LogSuccess("Graphics initialized");
 
 	m_Camera = Camera2D();
 	m_Camera.viewportWidth = static_cast<float>(w);
@@ -188,9 +219,12 @@ void Engine::Start()
 
 void Engine::Render(float alpha)
 {
+	EnforceCameraViewport();
 	CameraComponent::ApplyActiveCamera(m_Camera);
+
 	m_Graphics->BeginFrame();
 	m_World->Render(alpha);
+	m_Graphics->PresentScene();
 
 #if BUKI_ENABLE_DEBUG_UI
 	if (m_DebugUI != nullptr)
@@ -209,12 +243,29 @@ void Engine::ApplyDisplaySettings()
 	if (project.aspectMode == "expand")
 	{
 		m_ExpandViewport = true;
+		m_KeepViewport = false;
 		return;
 	}
 
+	m_ExpandViewport = false;
+	m_KeepViewport = true;
+
 	m_Graphics->SetLogicalResolution(project.referenceWidth, project.referenceHeight, true);
-	m_Camera.viewportWidth = static_cast<float>(project.referenceWidth);
-	m_Camera.viewportHeight = static_cast<float>(project.referenceHeight);
+	EnforceCameraViewport();
+}
+
+void Engine::EnforceCameraViewport()
+{
+	if (m_ExpandViewport)
+	{
+		m_Camera.viewportWidth = static_cast<float>(Platform().GetDrawableWidth());
+		m_Camera.viewportHeight = static_cast<float>(Platform().GetDrawableHeight());
+	}
+	else if (m_KeepViewport)
+	{
+		m_Camera.viewportWidth = static_cast<float>(m_ProjectSettings.referenceWidth);
+		m_Camera.viewportHeight = static_cast<float>(m_ProjectSettings.referenceHeight);
+	}
 }
 
 void Engine::SetTimeScale(float scale)
@@ -233,11 +284,7 @@ void Engine::ProcessInput()
 		m_Graphics->Resize(Platform().GetDrawableWidth(), Platform().GetDrawableHeight());
 	}
 
-	if (m_ExpandViewport)
-	{
-		m_Camera.viewportWidth = static_cast<float>(Platform().GetDrawableWidth());
-		m_Camera.viewportHeight = static_cast<float>(Platform().GetDrawableHeight());
-	}
+	EnforceCameraViewport();
 }
 
 void Engine::FixedUpdate(const float dt)

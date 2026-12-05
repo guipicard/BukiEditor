@@ -21,12 +21,117 @@ buki::Entity::Entity(std::string _name)
 	transform = MakeScope<Transform>();
 }
 
+void buki::Entity::RegisterComponent(Component* component, const type_info* type)
+{
+	if (component == nullptr || m_ComponentByType.find(type) != m_ComponentByType.end())
+	{
+		return;
+	}
+
+	m_ComponentByType.emplace(type, component);
+	m_Components.push_back(component);
+	if (IDrawable* drawable = dynamic_cast<IDrawable*>(component))
+	{
+		m_Drawable.push_back(drawable);
+	}
+
+	if (IUpdatable* updatable = dynamic_cast<IUpdatable*>(component))
+	{
+		m_Updatable.push_back(updatable);
+	}
+
+	if (IFixedUpdatable* fixedUpdatable = dynamic_cast<IFixedUpdatable*>(component))
+	{
+		m_FixedUpdatable.push_back(fixedUpdatable);
+	}
+}
+
+void buki::Entity::RefreshDirtyComponents()
+{
+	if (!m_HasDirtyComponents)
+	{
+		return;
+	}
+
+	m_HasDirtyComponents = false;
+
+	const std::vector<Component*> components = GetComponents();
+
+	for (Component* component : components)
+	{
+		if (component != nullptr)
+		{
+			component->RefreshIfDirty();
+		}
+	}
+
+	if (m_RebuildPhysics)
+	{
+		m_RebuildPhysics = false;
+
+		if (m_Physics)
+		{
+			DeactivatePhysics();
+			ActivatePhysics();
+		}
+	}
+}
+
+void buki::Entity::RequestPhysicsRebuild()
+{
+	if (!m_Physics)
+	{
+		return;
+	}
+
+	m_RebuildPhysics = true;
+	m_HasDirtyComponents = true;
+}
+
+void buki::Entity::SetScale(const Vector2& scale)
+{
+	transform->SetScale(scale);
+	RequestPhysicsRebuild();
+}
+
 void buki::Entity::Start()
 {
-	for (auto it = m_ComponentByType.begin(); it != m_ComponentByType.end(); ++it)
+	const std::vector<Component*> components = m_Components;
+
+	for (Component* component : components)
 	{
-		it->second->Start();
+		if (component != nullptr)
+		{
+			component->Start();
+		}
 	}
+}
+
+std::vector<buki::Component*> buki::Entity::GetComponents() const
+{
+	return m_Components;
+}
+
+bool buki::Entity::AddComponentByTypeName(const std::string& name)
+{
+	if (name.empty())
+	{
+		return false;
+	}
+	if (HasComponent(name))
+	{
+		return false;
+	}
+
+	Component* cmp = ComponentFactory::CreateCmp(this, name, json{});
+
+	if (cmp == nullptr)
+	{
+		return false;
+	}
+
+	RegisterComponent(cmp, &typeid(*cmp)); // no-op if the factory already registered it
+	return true;
 }
 
 void buki::Entity::Draw(float alpha)
@@ -59,16 +164,18 @@ void buki::Entity::Destroy()
 {
 	DeactivatePhysics();
 
-	for (auto& [typeInfo, component] : m_ComponentByType)
+	for (auto it = m_Components.rbegin(); it != m_Components.rend(); ++it)
 	{
+		Component* component = *it;
+
 		if (component != nullptr)
 		{
 			component->Destroy();
 			delete component;
-			component = nullptr;
 		}
 	}
 
+	m_Components.clear();
 	m_ComponentByType.clear();
 	m_Drawable.clear();
 	m_Updatable.clear();
@@ -175,8 +282,8 @@ json buki::Entity::Serialize() const
 	doc["position"]["x"] = t.GetPosition().x;
 	doc["position"]["y"] = t.GetPosition().y;
 	doc["rotation"] = t.GetRotation().GetRadians();
-	doc["size"]["x"] = t.GetSize().x;
-	doc["size"]["y"] = t.GetSize().y;
+	doc["scale"]["x"] = t.GetScale().x;
+	doc["scale"]["y"] = t.GetScale().y;
 
 	doc["z"] = zAxis;
 	doc["layer"] = layer;
@@ -198,7 +305,7 @@ json buki::Entity::Serialize() const
 void buki::Entity::Deserialize(json _doc)
 {
 	Vector2 position{ 0.0f, 0.0f };
-	Vector2 size{ 0.0f, 0.0f };
+	Vector2 scale{ 1.0f, 1.0f };
 	float rotation = 0.0f;
 
 
@@ -211,14 +318,14 @@ void buki::Entity::Deserialize(json _doc)
 
 	rotation = _doc.value("rotation", 0.0f);
 
-	if (_doc.contains("size"))
+	if (_doc.contains("scale"))
 	{
-		size.x = _doc["size"].value("x", 0.0f);
-		size.y = _doc["size"].value("y", 0.0f);
+		scale.x = _doc["scale"].value("x", 1.0f);
+		scale.y = _doc["scale"].value("y", 1.0f);
 	}
 	Rot r = Rot();
 	r.SetRadians(rotation);
-	transform->UpdateState(position, r, size);
+	transform->UpdateState(position, r, scale);
 
 	zAxis = _doc.value("z", 0);
 	layer = _doc.value("layer", std::string{});
@@ -264,9 +371,8 @@ void buki::Entity::Set(EntityInitializationMode mode)
 	const bool previewMode = mode == EntityInitializationMode::Preview;
 	PhysicsActivationScope physicsScope(m_PhysicsActivationBlocked, previewMode);
 
-	// Use a snapshot so adding a component during initialization
-	// does not change the component traversal.
-	const std::vector<Component*> components = GetComponents();
+	// Snapshot so a component added during initialization does not change the traversal.
+	const std::vector<Component*> components = m_Components;
 
 	for (Component* component : components)
 	{
@@ -288,39 +394,6 @@ bool buki::Entity::CanRemoveComponent(const std::string& typeName) const
 	if (typeName == "Transform")
 	{
 		return false;
-	}
-
-	return true;
-}
-
-bool buki::Entity::AddComponentByTypeName(const std::string& name)
-{
-	if (name.empty())
-	{
-		return false;
-	}
-
-	buki::Component* cmp = buki::ComponentFactory::CreateCmp(this, name, json{});
-	if (cmp == nullptr)
-	{
-		return false;
-	}
-
-	m_ComponentByType.emplace(&typeid(*cmp), cmp);
-
-	if (IDrawable* drawable = dynamic_cast<IDrawable*>(cmp))
-	{
-		m_Drawable.push_back(drawable);
-	}
-
-	if (IUpdatable* updatable = dynamic_cast<IUpdatable*>(cmp))
-	{
-		m_Updatable.push_back(updatable);
-	}
-
-	if (IFixedUpdatable* fixedUpdatable = dynamic_cast<IFixedUpdatable*>(cmp))
-	{
-		m_FixedUpdatable.push_back(fixedUpdatable);
 	}
 
 	return true;
@@ -357,16 +430,6 @@ buki::Component* buki::Entity::GetComponentByTypeName(const std::string& typeNam
 	}
 
 	return nullptr;
-}
-
-std::vector<buki::Component*> buki::Entity::GetComponents() const
-{
-	std::vector<Component*> result = std::vector<Component*>();
-	for (auto& [type, component] : m_ComponentByType)
-	{
-		result.push_back(component);
-	}
-	return result;
 }
 
 bool buki::Entity::RemoveComponentByTypeName(const std::string& typeName)
@@ -423,6 +486,7 @@ bool buki::Entity::RemoveComponentByTypeName(const std::string& typeName)
 	delete target;
 
 	m_ComponentByType.erase(targetType);
+	m_Components.erase(std::remove(m_Components.begin(), m_Components.end(), target), m_Components.end());
 
 	if (hadPhysics && GetComponent<RigidBody>() != nullptr)
 	{

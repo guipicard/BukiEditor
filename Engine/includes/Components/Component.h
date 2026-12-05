@@ -52,7 +52,14 @@ namespace buki
 		virtual json Serialize() const;
 		virtual void Deserialize(const json& doc);
 
-		virtual void Set() = 0;
+		virtual void Initialize() {}
+		virtual void Set() { Initialize(); }
+		virtual void Refresh() {}
+
+		void MarkDirty();
+		void RefreshNow();
+		void RefreshIfDirty();
+		bool IsDirty() const { return m_Dirty; }
 
 		inline Entity* GetEntity() { return m_Entity; }
 
@@ -68,5 +75,7 @@ namespace buki
 		Camera2D& Camera() const;
 
 		Entity* m_Entity = nullptr;
+
+		bool m_Dirty = false;
 	};
 }

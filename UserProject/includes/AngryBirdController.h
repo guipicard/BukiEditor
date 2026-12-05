@@ -29,7 +29,7 @@ namespace buki
 			static std::vector<PropertyInfo> properties = {
 				BUKI_PROP_FLOAT(AngryBirdController, shotLength),
 				BUKI_PROP_FLOAT(AngryBirdController, forceMultiplier),
-				BUKI_PROP_FLOAT(AngryBirdController, soundDamageThreshold)
+				BUKI_PROP_FLOAT(AngryBirdController, soundDamageThreshold),
 				//BUKI_PROP_STRING(AngryBirdController, aimingSoundPath),
 				//BUKI_PROP_STRING(AngryBirdController, launchingSoundPath),
 			};
@@ -65,5 +65,7 @@ namespace buki
 
 
 		std::vector<Button*> buttonsInScene;
+
+		float timeInAir = 0.0f;
 	};
 }

@@ -112,6 +112,7 @@ namespace
 		return item;
 	}
 
+	
 }
 
 
@@ -413,6 +414,26 @@ bool buki::ClearPrefabSelection(EditorState& state)
 ImTextureID buki::ToImGuiTextureID(std::uint32_t textureId)
 {
 	return static_cast<ImTextureID>(textureId);
+}
+
+void buki::DrawInBuildBadge(const buki::BrowserEntry& item)
+{
+	if (item.type != buki::BrowserVisualType::Scene)
+	{
+		return;
+	}
+
+	if (!buki::Engine::Get().Project().Contains(std::filesystem::path(item.path).stem().string()))
+	{
+		return;
+	}
+
+	const ImVec2 max = ImGui::GetItemRectMax();
+	const ImVec2 center(max.x - 10.0f, ImGui::GetItemRectMin().y + 10.0f);
+
+	ImDrawList* drawList = ImGui::GetWindowDrawList();
+	drawList->AddCircleFilled(center, 7.0f, IM_COL32(60, 180, 90, 255));
+	drawList->AddText(ImVec2(center.x - 3.5f, center.y - 7.0f), IM_COL32(255, 255, 255, 255), "B");
 }
 
 bool buki::DrawBrowserTile(const BrowserEntry& entry, float thumbnailSize, bool selected)

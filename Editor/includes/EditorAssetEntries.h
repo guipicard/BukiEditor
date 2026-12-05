@@ -76,6 +76,7 @@ namespace buki
 	bool ClearPrefabSelection(EditorState& state);
 	ImTextureID ToImGuiTextureID(std::uint32_t textureId);
 
+	void DrawInBuildBadge(const buki::BrowserEntry& item);
 	bool DrawBrowserTile(const BrowserEntry& entry, float thumbnailSize, bool selected);
 
 	void OnClick(EditorState& state, const BrowserEntry item);

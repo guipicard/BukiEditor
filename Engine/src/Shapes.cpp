@@ -1,76 +1,215 @@
 #include "Shapes.h"
-#include "nlohmann/json.hpp"
 
-using json = nlohmann::json;
+#include "box2d.h"
+#include "Engine.h"
+#include "Entity.h"
+#include "RigidBody.h"
 
-json buki::Shapes::SerializeShapeDef(const ShapeDef& def) const
+#include <algorithm>
+
+namespace
 {
-	json doc;
+    bool ResolveBody(buki::Entity* entity, b2BodyId& outBody)
+    {
+        if (entity == nullptr)
+        {
+            return false;
+        }
 
-	doc["fillDraw"] = def.fillDraw;
-	doc["shapeDraw"] = def.shapeDraw;
-	doc["shapeThickness"] = def.shapeThickness;
+        buki::RigidBody* rigidBody = entity->GetComponent<buki::RigidBody>();
 
-	doc["shapeColor"]["r"] = def.shapeColor.r;
-	doc["shapeColor"]["g"] = def.shapeColor.g;
-	doc["shapeColor"]["b"] = def.shapeColor.b;
-	doc["shapeColor"]["a"] = def.shapeColor.a;
+        if (rigidBody == nullptr)
+        {
+            return false;
+        }
 
-	doc["fillColor"]["r"] = def.fillColor.r;
-	doc["fillColor"]["g"] = def.fillColor.g;
-	doc["fillColor"]["b"] = def.fillColor.b;
-	doc["fillColor"]["a"] = def.fillColor.a;
+        const buki::BodyId id = rigidBody->GetBodyId();
+        outBody = b2BodyId{ id.index1, id.world0, id.generation };
+        return b2Body_IsValid(outBody);
+    }
 
-	doc["isSensor"] = def.isSensor;
-	doc["filter"] = def.filter;
-	doc["density"] = def.density;
-	doc["friction"] = def.friction;
-	doc["restitution"] = def.restitution;
-
-	//doc["angleOffset"]["x"] = def.angleOffset;
-
-	doc["positionOffset"]["x"] = def.positionOffset.x;
-	doc["positionOffset"]["y"] = def.positionOffset.y;
-
-	return doc;
+    b2ShapeDef MakeShapeDef(const buki::ShapePhysicsParams& params, buki::Entity* entity)
+    {
+        b2ShapeDef shapeDef = b2DefaultShapeDef();
+        shapeDef.density = params.density;
+        shapeDef.material.friction = params.friction;
+        shapeDef.material.restitution = params.restitution;
+        shapeDef.enableContactEvents = true;
+        shapeDef.userData = entity;
+        shapeDef.isSensor = params.isSensor;
+        return shapeDef;
+    }
 }
 
-void buki::Shapes::DeserializeShapeDef(const json& doc, ShapeDef& def) const
+void buki::Shapes::Initialize()
 {
-	def = DefaultShapeDef();
+    if (m_Entity == nullptr || m_Entity->GetComponent<RigidBody>() == nullptr)
+    {
+        return;
+    }
 
-	def.fillDraw = doc.value("fillDraw", def.fillDraw);
-	def.shapeDraw = doc.value("shapeDraw", def.shapeDraw);
-	def.shapeThickness = doc.value("shapeThickness", def.shapeThickness);
+    m_Entity->ActivatePhysics();
+}
 
-	if (doc.contains("shapeColor"))
-	{
-		def.shapeColor.r = doc["shapeColor"].value("r", def.shapeColor.r);
-		def.shapeColor.g = doc["shapeColor"].value("g", def.shapeColor.g);
-		def.shapeColor.b = doc["shapeColor"].value("b", def.shapeColor.b);
-		def.shapeColor.a = doc["shapeColor"].value("a", def.shapeColor.a);
-	}
+void buki::Shapes::Refresh()
+{
+    if (m_Entity == nullptr || !m_Entity->HasPhysics())
+    {
+        return;
+    }
 
-	if (doc.contains("fillColor"))
-	{
-		def.fillColor.r = doc["fillColor"].value("r", def.fillColor.r);
-		def.fillColor.g = doc["fillColor"].value("g", def.fillColor.g);
-		def.fillColor.b = doc["fillColor"].value("b", def.fillColor.b);
-		def.fillColor.a = doc["fillColor"].value("a", def.fillColor.a);
-	}
+    if (BuildPhysicsKey() != m_BuiltKey)
+    {
+        m_Entity->RequestPhysicsRebuild();
+    }
+}
 
-	def.isSensor = doc.value("isSensor", def.isSensor);
-	def.filter = doc.value("filter", def.filter);
-	def.density = doc.value("density", def.density);
-	def.friction = doc.value("friction", def.friction);
-	def.restitution = doc.value("restitution", def.restitution);
+void buki::Shapes::SetShapeId(ShapeId id)
+{
+    const bool sameId = shapeId.world0 == id.world0 && shapeId.index1 == id.index1 && shapeId.generation == id.generation;
+    const bool zeroId = shapeId.world0 == 0.0f && shapeId.index1 == 0.0f && shapeId.generation == 0.0f;
+    if (!sameId || zeroId) 
+    { 
+        shapeId = id; 
+        physicGen++; 
+    }
+}
 
-	//def.angleOffset = doc.value("angleOffset", def.angleOffset);
+std::vector<float> buki::Shapes::BuildPhysicsKey() const
+{
+    const Vector2 scale = GetEntityScale();
 
+    std::vector<float> key = { scale.x, scale.y };
+    AppendPhysicsKey(key);
+    return key;
+}
 
-	if (doc.contains("positionOffset"))
-	{
-		def.positionOffset.x = doc["positionOffset"].value("x", def.positionOffset.x);
-		def.positionOffset.y = doc["positionOffset"].value("y", def.positionOffset.y);
-	}
+buki::Vector2 buki::Shapes::GetEntityScale() const
+{
+    return m_Entity->Tm().GetScale();
+}
+
+buki::Vector2 buki::Shapes::GetAbsScale() const
+{
+    return GetEntityScale().GetAbs();
+}
+
+float buki::Shapes::GetUniformScale() const
+{
+    const Vector2 scale = GetAbsScale();
+    return std::max(scale.x, scale.y);
+}
+
+buki::Vector2 buki::Shapes::ToLocalOffset(const Vector2& offset) const
+{
+    const Vector2 scale = GetEntityScale();
+    return Vector2{ offset.x * scale.x, offset.y * scale.y };
+}
+
+buki::Vector2 buki::Shapes::ToWorldCenter(const Vector2& offset) const
+{
+    const Transform& transform = m_Entity->Tm();
+    const Vector2 local = ToLocalOffset(offset);
+    const Rot rotation = transform.GetRotation();
+
+    return transform.GetPosition() + Vector2{ rotation.c * local.x - rotation.s * local.y, rotation.s * local.x + rotation.c * local.y };
+}
+
+void buki::Shapes::OnShapeCreated(ShapeId id)
+{
+    SetShapeId(id);
+    m_BuiltKey = BuildPhysicsKey();
+    Physics().Listen(m_Entity);
+}
+
+bool buki::Shapes::CreateBoxShape(const Vector2& halfSize, const Vector2& localCenter, const ShapePhysicsParams& params)
+{
+    b2BodyId bodyId;
+
+    if (!ResolveBody(m_Entity, bodyId))
+    {
+        Log().LogError("Cannot create box shape: the entity has no valid physics body.");
+        return false;
+    }
+
+    const b2ShapeDef shapeDef = MakeShapeDef(params, m_Entity);
+    const b2Polygon box = b2MakeOffsetBox(halfSize.x, halfSize.y, b2Vec2{ localCenter.x, localCenter.y }, b2Rot{ 1.0f, 0.0f });
+    const b2ShapeId created = b2CreatePolygonShape(bodyId, &shapeDef, &box);
+
+    if (!b2Shape_IsValid(created))
+    {
+        Log().LogError("Box shape creation failed.");
+        return false;
+    }
+
+    OnShapeCreated(ShapeId{ created.index1, created.world0, created.generation });
+    return true;
+}
+
+bool buki::Shapes::CreateCircleShape(float radius, const Vector2& localCenter, const ShapePhysicsParams& params)
+{
+    b2BodyId bodyId;
+
+    if (!ResolveBody(m_Entity, bodyId))
+    {
+        Log().LogError("Cannot create circle shape: the entity has no valid physics body.");
+        return false;
+    }
+
+    const b2ShapeDef shapeDef = MakeShapeDef(params, m_Entity);
+
+    b2Circle circle;
+    circle.center = b2Vec2{ localCenter.x, localCenter.y };
+    circle.radius = radius;
+
+    const b2ShapeId created = b2CreateCircleShape(bodyId, &shapeDef, &circle);
+
+    if (!b2Shape_IsValid(created))
+    {
+        Log().LogError("Circle shape creation failed.");
+        return false;
+    }
+
+    OnShapeCreated(ShapeId{ created.index1, created.world0, created.generation });
+    return true;
+}
+
+bool buki::Shapes::CreatePolygonShape(const std::vector<Vector2>& localPoints, const ShapePhysicsParams& params)
+{
+    b2BodyId bodyId;
+
+    if (!ResolveBody(m_Entity, bodyId))
+    {
+        Log().LogError("Cannot create polygon shape: the entity has no valid physics body.");
+        return false;
+    }
+
+    std::vector<b2Vec2> points;
+    points.reserve(localPoints.size());
+
+    for (const Vector2& point : localPoints)
+    {
+        points.push_back(b2Vec2{ point.x, point.y });
+    }
+
+    const b2Hull hull = b2ComputeHull(points.data(), static_cast<int>(points.size()));
+
+    if (hull.count < 3)
+    {
+        Log().LogError("Cannot create polygon shape: hull generation failed.");
+        return false;
+    }
+
+    const b2Polygon polygon = b2MakePolygon(&hull, 0.0f);
+    const b2ShapeDef shapeDef = MakeShapeDef(params, m_Entity);
+    const b2ShapeId created = b2CreatePolygonShape(bodyId, &shapeDef, &polygon);
+
+    if (!b2Shape_IsValid(created))
+    {
+        Log().LogError("Polygon shape creation failed.");
+        return false;
+    }
+
+    OnShapeCreated(ShapeId{ created.index1, created.world0, created.generation });
+    return true;
 }

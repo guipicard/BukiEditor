@@ -233,30 +233,116 @@ void buki::OpenGLGraphics::UpdateProjection()
 	m_Projection = glm::ortho(0.0f, projectionWidth, projectionHeight, 0.0f, -1.0f, 1.0f);
 }
 
-void buki::OpenGLGraphics::BeginFrame()
+bool buki::OpenGLGraphics::EnsureSceneTarget()
 {
-	const bool letterboxed = m_ViewW != m_ViewportWidth || m_ViewH != m_ViewportHeight;
-
-	glDisable(GL_SCISSOR_TEST);
-	glViewport(0, 0, m_ViewportWidth, m_ViewportHeight);
-
-	if (letterboxed)
+	if (m_LogicalWidth <= 0 || m_LogicalHeight <= 0)
 	{
-		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
+		DestroySceneTarget();
+		return false;
 	}
 
-	glViewport(m_ViewX, m_ViewY, m_ViewW, m_ViewH);
-
-	if (letterboxed)
+	if (m_SceneFBO != 0 && m_SceneW == m_LogicalWidth && m_SceneH == m_LogicalHeight)
 	{
-		glEnable(GL_SCISSOR_TEST);
-		glScissor(m_ViewX, m_ViewY, m_ViewW, m_ViewH);
+		return true;
+	}
+
+	DestroySceneTarget();
+
+	GLint previousTexture = 0;
+	glGetIntegerv(GL_TEXTURE_BINDING_2D, &previousTexture);
+
+	GLuint color = 0;
+	glGenTextures(1, &color);
+	glBindTexture(GL_TEXTURE_2D, color);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, m_LogicalWidth, m_LogicalHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+	GLuint framebuffer = 0;
+	glGenFramebuffers(1, &framebuffer);
+	glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, color, 0);
+
+	const bool complete = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(previousTexture));
+
+	if (!complete)
+	{
+		glDeleteFramebuffers(1, &framebuffer);
+		glDeleteTextures(1, &color);
+		return false;
+	}
+
+	m_SceneFBO = framebuffer;
+	m_SceneColor = color;
+	m_SceneW = m_LogicalWidth;
+	m_SceneH = m_LogicalHeight;
+	return true;
+}
+
+void buki::OpenGLGraphics::DestroySceneTarget()
+{
+	if (m_SceneFBO != 0)
+	{
+		GLuint framebuffer = m_SceneFBO;
+		glDeleteFramebuffers(1, &framebuffer);
+		m_SceneFBO = 0;
+	}
+
+	if (m_SceneColor != 0)
+	{
+		GLuint color = m_SceneColor;
+		glDeleteTextures(1, &color);
+		m_SceneColor = 0;
+	}
+
+	m_SceneW = 0;
+	m_SceneH = 0;
+}
+
+void buki::OpenGLGraphics::BeginFrame()
+{
+	glDisable(GL_SCISSOR_TEST);
+
+	if (EnsureSceneTarget())
+	{
+		glBindFramebuffer(GL_FRAMEBUFFER, m_SceneFBO);
+		glViewport(0, 0, m_SceneW, m_SceneH);
+	}
+	else
+	{
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		glViewport(0, 0, m_ViewportWidth, m_ViewportHeight);
 	}
 
 	glClearColor(m_ClearColorR, m_ClearColorG, m_ClearColorB, m_ClearColorA);
 	glClear(GL_COLOR_BUFFER_BIT);
 }
+
+void buki::OpenGLGraphics::PresentScene()
+{
+	if (m_SceneFBO == 0)
+	{
+		return;
+	}
+
+	glBindFramebuffer(GL_READ_FRAMEBUFFER, m_SceneFBO);
+	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+
+	glDisable(GL_SCISSOR_TEST);
+	glViewport(0, 0, m_ViewportWidth, m_ViewportHeight);
+	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT);
+
+	glBlitFramebuffer(0, 0, m_SceneW, m_SceneH, m_ViewX, m_ViewY, m_ViewX + m_ViewW, m_ViewY + m_ViewH, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
 
 glm::vec2 buki::OpenGLGraphics::WindowToLogical(const glm::vec2& windowPixels) const
 {
@@ -1839,3 +1925,4 @@ void buki::OpenGLGraphics::DrawStrokeInternal(
 
 	DrawPrimitiveInternal(triangles, color, GL_TRIANGLES);
 }
+

@@ -24,5 +24,10 @@ namespace buki
         virtual void LogWarning(std::string_view text) = 0;
         virtual void LogError(std::string_view text) = 0;
         virtual void LogSdlError() = 0;
+
+        virtual void LogTo(std::string_view channel, LogLevel level, std::string_view text)
+        {
+            Log(level, text);
+        }
     };
 }

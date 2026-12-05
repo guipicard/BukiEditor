@@ -1,72 +1,59 @@
-#pragma once
 #include "Circle.h"
-#include "box2d.h"
+
+#include "Engine.h"
 #include "Entity.h"
-#include "RigidBody.h"
-#include "IGraphics.h"
-#include "ILogger.h"
 
-void buki::Circle::Draw(float alpha)
+#include <cmath>
+
+float buki::Circle::GetScaledRadius() const
 {
-	const auto& t = m_Entity->Tm();
-	const Vector2 pos = t.GetPosition();
-	const float rotation = t.GetRotation().GetRadians();
+    if (!std::isfinite(def.radius) || def.radius <= 0.0f)
+    {
+        return 0.0f;
+    }
 
-	if (def.fillDraw)
-	{
-		Graphics().FillCircle(pos, def.radius, def.fillColor);
-	}
-
-	if (def.shapeDraw)
-	{
-		const LineStyle lineStyle{ def.shapeThickness, LineThicknessSpace::ScreenPixels };
-		Graphics().DrawCircleOutline(pos, def.radius, def.shapeColor, rotation, lineStyle);
-	}
+    return def.radius * GetUniformScale();
 }
 
-void buki::Circle::Start()
+void buki::Circle::Draw(float /*alpha*/)
 {
-}
+    const float radius = GetScaledRadius();
 
-void buki::Circle::Destroy()
-{
+    if (radius <= 0.0f)
+    {
+        return;
+    }
+
+    const Vector2 center = ToWorldCenter(def.positionOffset);
+    const float rotation = m_Entity->Tm().GetRotation().GetRadians();
+
+    if (def.fillDraw)
+    {
+        Graphics().FillCircle(center, radius, def.fillColor);
+    }
+
+    if (def.shapeDraw)
+    {
+        const LineStyle lineStyle{ def.shapeThickness, LineThicknessSpace::ScreenPixels };
+        Graphics().DrawCircleOutline(center, radius, def.shapeColor, rotation, lineStyle);
+    }
 }
 
 void buki::Circle::SetPhysics()
 {
-	RigidBody* rb = m_Entity->GetComponent<RigidBody>();
-	if (!rb)
-	{
-		return;
-	}
-	b2ShapeDef b2def = b2DefaultShapeDef();
-	b2def.density = def.density;
-	b2def.material.friction = def.friction;
-	b2def.material.restitution = def.restitution;
-	b2def.enableContactEvents = true;
-	b2def.userData = m_Entity;
-	b2def.isSensor = def.isSensor;
-	//b2def.filter.categoryBits = def.filter;
+    const float radius = GetScaledRadius();
 
-	BodyId bId = rb->GetBodyId();
-	b2BodyId b2Id = b2BodyId{ bId.index1, bId.world0, bId.generation };
+    if (radius <= 0.0f)
+    {
+        Log().LogWarning("Circle on entity " + m_Entity->GetName() + " has no radius, so no physics shape was created.");
+        return;
+    }
 
-	b2Circle circle;
-	circle.center = { 0.0f,0.0f };
-	circle.radius = def.radius;
-
-	b2ShapeId s2Id = b2CreateCircleShape(b2Id, &b2def, &circle);
-	ShapeId sId = { s2Id.index1, s2Id.world0, s2Id.generation };
-
-	SetShapeId(sId);
-	Physics().Listen(m_Entity);
+    const ShapePhysicsParams params{ def.density, def.friction, def.restitution, def.isSensor };
+    CreateCircleShape(radius, ToLocalOffset(def.positionOffset), params);
 }
 
-void buki::Circle::Set()
+void buki::Circle::AppendPhysicsKey(std::vector<float>& key) const
 {
-	if (!m_Entity->GetComponent<RigidBody>())
-	{
-		return;
-	}
-	m_Entity->ActivatePhysics();
+    key.insert(key.end(), { def.radius, def.positionOffset.x, def.positionOffset.y, def.density, def.friction, def.restitution, def.isSensor ? 1.0f : 0.0f });
 }

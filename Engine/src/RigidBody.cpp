@@ -35,3 +35,5 @@ buki::Vector2 buki::RigidBody::GetVelocity() const
 void buki::RigidBody::SetForce(Vector2 _force)
 {
 }
+
+void buki::RigidBody::Refresh() { m_Entity->RequestPhysicsRebuild(); }

@@ -31,6 +31,7 @@ namespace buki
         void Destroy() override;
 
         void Set() override;
+        void Refresh() override;
 
         BodyId GetBodyId() const { return bodyId; }
         void SetBodyId(BodyId _id) { bodyId = _id; }

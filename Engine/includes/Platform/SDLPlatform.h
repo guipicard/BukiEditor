@@ -43,6 +43,7 @@ namespace buki
 
 		void SetEventObserver(EventObserver observer);
 
+		void SetWindowSize(int width, int height);
 	private:
 		bool InitializeSDL();
 		bool CreateSDLWindow(const PlatformWindowDesc& desc);

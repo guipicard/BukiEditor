@@ -1,3 +1,4 @@
+#pragma once
 #include "EngineDebugWindows.h"
 
 #if BUKI_ENABLE_DEBUG_UI
@@ -10,6 +11,7 @@
 #include "RigidBody.h"
 #include "PropertyWidgets.h"
 #include "Units.h"
+#include "SDLPlatform.h"
 
 #include "imgui.h"
 
@@ -43,6 +45,43 @@ namespace
         {
             engine.SetTimeScale(timeScale);
         }
+
+        ImGui::SeparatorText("Display");
+
+        buki::IPlatform& platform = engine.Platform();
+        ImGui::Text("Window: %d x %d", platform.GetWindowWidth(), platform.GetWindowHeight());
+        ImGui::Text("Drawable: %d x %d", platform.GetDrawableWidth(), platform.GetDrawableHeight());
+        ImGui::Text("Reference: %d x %d (%s)", engine.Project().referenceWidth, engine.Project().referenceHeight, engine.Project().aspectMode.c_str());
+
+        struct WindowPreset
+        {
+            const char* label;
+            int width;
+            int height;
+        };
+
+        static const WindowPreset presets[] =
+        {
+            { "1280x720 (16:9)", 1280, 720 },
+            { "1024x768 (4:3)", 1024, 768 },
+            { "1600x600 (wide)", 1600, 600 },
+            { "600x900 (tall)", 600, 900 },
+        };
+
+        for (const WindowPreset& preset : presets)
+        {
+            if (ImGui::Button(preset.label))
+            {
+                if (buki::SDLPlatform* sdlPlatform = dynamic_cast<buki::SDLPlatform*>(&platform))
+                {
+                    sdlPlatform->SetWindowSize(preset.width, preset.height);
+                }
+            }
+
+            ImGui::SameLine();
+        }
+
+        ImGui::NewLine();
     }
 
     void DrawEntityDetails(buki::Entity* entity, bool allowEditing)

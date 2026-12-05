@@ -19,6 +19,9 @@ namespace buki
 		void BeginFrame() override;
 		void EndFrame() override;
 		void Resize(int width, int height) override;
+
+		void PresentScene() override;
+
 		void SetLogicalResolution(int width, int height, bool keepAspect) override;
 		glm::vec2 WindowToLogical(const glm::vec2& windowPixels) const override;
 
@@ -220,5 +223,13 @@ namespace buki
 		int m_ViewY = 0;
 		int m_ViewW = 0;
 		int m_ViewH = 0;
+
+		bool EnsureSceneTarget();
+		void DestroySceneTarget();
+
+		std::uint32_t m_SceneFBO = 0;
+		std::uint32_t m_SceneColor = 0;
+		int m_SceneW = 0;
+		int m_SceneH = 0;
 	};
 }

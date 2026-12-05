@@ -7,6 +7,7 @@
 #include "GameComponentRegistration.h"
 #include "EngineComponentRegistration.h"
 #include "GameDebugWindows.h"
+#include "ProjectSettings.h"
 #include <string>
 #include <cstdio>
 #include <set>
@@ -39,7 +40,11 @@ void InitGameplay(const std::string& startupScene) {
 	for (const std::string& sceneName : project.scenes) {
 		Engine::Get().World().Register(sceneName);
 	}
-
+	for (const std::string& sceneName : project.scenes) {
+		if (!buki::ProjectSettings::SceneFileExists(sceneName)) {
+			Engine::Get().Log().LogError("Listed scene has no file: " + buki::ProjectSettings::SceneFilePath(sceneName));
+		}
+	}
 	std::string firstScene = project.startScene;
 
 	if (!startupScene.empty()) {
@@ -47,17 +52,17 @@ void InitGameplay(const std::string& startupScene) {
 		Engine::Get().World().Register(firstScene);
 	}
 
-	std::printf("[Game] Startup scene: %s\n", firstScene.c_str());
+	Engine::Get().Log().LogMessage("Startup scene: " + firstScene);
 	Engine::Get().World().SetLoadScene(firstScene);
 }
 
 INT WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PSTR, _In_ INT) {
-#if _DEBUG
-	std::setvbuf(stdout, nullptr, _IONBF, 0);
-#endif
 	buki::RegisterEngineComponents();
 	game::RegisterGameComponents();
-	if (Engine::Get().Init("Buki Engine", 1920, 1080)) {
+	buki::ProjectSettings startupSettings;
+	startupSettings.Load("ProjectSettings.json");
+
+	if (Engine::Get().Init("Buki Engine", startupSettings.referenceWidth, startupSettings.referenceHeight)) {
 		game::RegisterGameDebugWindows();
 		InitGameplay(GetSceneArgument());
 		Engine::Get().Start();

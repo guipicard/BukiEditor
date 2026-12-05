@@ -38,6 +38,8 @@ namespace buki
 		virtual void EndFrame() = 0;
 		virtual void Resize(int width, int height) = 0;
 
+		virtual void PresentScene() = 0;
+
 		virtual void DrawQuad(
 			const Camera2D& camera,
 			const glm::vec2& worldPositionMeters,

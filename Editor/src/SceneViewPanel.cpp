@@ -66,8 +66,9 @@ namespace
 			}
 
 			const Vector2 center = entity->Tm().GetPosition();
-			const float halfWidth = Units::ToMeters(static_cast<float>(project.referenceWidth)) * 0.5f / cameraComponent->zoom;
-			const float halfHeight = Units::ToMeters(static_cast<float>(project.referenceHeight)) * 0.5f / cameraComponent->zoom;
+			const float zoomValue = std::max(cameraComponent->zoom, 0.01f);
+			const float halfWidth = Units::ToMeters(static_cast<float>(project.referenceWidth)) * 0.5f / zoomValue;
+			const float halfHeight = Units::ToMeters(static_cast<float>(project.referenceHeight)) * 0.5f / zoomValue;
 
 			const glm::vec2 topLeft = WorldToScreen({ center.x - halfWidth, center.y + halfHeight }, view);
 			const glm::vec2 bottomRight = WorldToScreen({ center.x + halfWidth, center.y - halfHeight }, view);

@@ -9,6 +9,7 @@
 #include "AssetType.h"
 #include "AssetBehaviors.h"
 #include "AssetEditorWindowManager.h"
+#include "IAssetBehavior.h"
 
 #include "EditorViewportFramebuffer.h"
 #include "EditorViewportHelpers.h"
@@ -16,6 +17,7 @@
 
 #include <cstdio>
 #include <filesystem>
+#include <algorithm>
 
 buki::EditorLayer::EditorLayer()
 {
@@ -37,14 +39,16 @@ buki::EditorLayer::~EditorLayer()
 
 namespace
 {
-	namespace
+	std::filesystem::path GetDeploymentDirectory()
 	{
-		std::filesystem::path GetDeploymentDirectory()
-		{
-			std::error_code errorCode;
-			const std::filesystem::path absolutePath = std::filesystem::absolute("../Deployment", errorCode);
-			return std::filesystem::weakly_canonical(absolutePath, errorCode);
-		}
+		std::error_code errorCode;
+		const std::filesystem::path absolutePath = std::filesystem::absolute("../Deployment", errorCode);
+		return std::filesystem::weakly_canonical(absolutePath, errorCode);
+	}
+
+	std::filesystem::path ResolveDeploymentPath(const std::string& assetRelativePath)
+	{
+		return std::filesystem::absolute(std::filesystem::path("../Deployment") / assetRelativePath).lexically_normal();
 	}
 }
 
@@ -55,7 +59,7 @@ void buki::EditorLayer::StartPlay()
 		return;
 	}
 
-	const std::filesystem::path tempScene = state.selectedScenePath.parent_path() / ("__play" + state.selectedScenePath.extension().string());
+	const std::filesystem::path tempScene = std::filesystem::path("Scenes") / ("__play" + state.selectedScenePath.extension().string());
 
 	auto* world = Engine::Get().GetWorldPtr();
 
@@ -67,6 +71,11 @@ void buki::EditorLayer::StartPlay()
 
 	playScenePath = tempScene.string();
 	showConsole = true;
+
+	console.RequestFocus();
+	console.Clear("Build");
+	console.Clear("Game");
+	console.FocusChannel("Build");
 
 	if (!buildBeforePlay)
 	{
@@ -93,6 +102,8 @@ void buki::EditorLayer::StartPlay()
 	const std::filesystem::path root = GetDeploymentDirectory().parent_path();
 	const std::filesystem::path script = root / "build-game.bat";
 
+	console.FocusChannel("Build");
+
 	if (!std::filesystem::exists(script))
 	{
 		console.Add(ConsoleLevel::Error, "Editor", "build-game.bat not found at " + script.string());
@@ -100,11 +111,11 @@ void buki::EditorLayer::StartPlay()
 		return;
 	}
 
-	console.Add(ConsoleLevel::Info, "Editor", "Building Game...");
+	console.Add(ConsoleLevel::Info, "Build", "Building Game...");
 
 	const std::string command = "cmd.exe /d /c \"\"" + script.string() + "\" --no-pause\"";
 
-	const bool started = buildProcess.Launch(command, root.string(), [this](const std::string& line) { console.AddClassified("Build", line); }, true);
+	const bool started = buildProcess.Launch(command, root.string(), [this](const std::string& line) { console.AddProcessLine("Build", line); }, true);
 
 	if (!started)
 	{
@@ -118,6 +129,13 @@ void buki::EditorLayer::StartPlay()
 
 void buki::EditorLayer::LaunchGame()
 {
+	if (playScenePath.empty() || !std::filesystem::exists(ResolveDeploymentPath(playScenePath)))
+	{
+		console.Add(ConsoleLevel::Error, "Editor", "Play scene snapshot is missing. Not launching.");
+		playState = PlayState::Idle;
+		return;
+	}
+
 	const std::filesystem::path deploymentDirectory = GetDeploymentDirectory();
 	const std::filesystem::path executablePath = deploymentDirectory / "Game.exe";
 
@@ -129,11 +147,14 @@ void buki::EditorLayer::LaunchGame()
 		return;
 	}
 
-	const std::string command = "\"" + executablePath.string() + "\" --scene \"" + playScenePath + "\"";
+	const std::string command = "\"" + executablePath.string() + "\" --scene \"" + playScenePath + "\" --editor-log";
 
+	console.FocusChannel("Game");
 	console.Add(ConsoleLevel::Info, "Editor", "Launching: " + command);
 
-	if (!gameProcess.Launch(command, deploymentDirectory.string(), [this](const std::string& line) { console.AddClassified("Game", line); }))
+	const bool started = gameProcess.Launch(command, deploymentDirectory.string(), [this](const std::string& line) { console.AddProcessLine("Game", line); });
+
+	if (!started)
 	{
 		console.Add(ConsoleLevel::Error, "Editor", gameProcess.LastError());
 		CleanupPlayScene();
@@ -204,7 +225,7 @@ void buki::EditorLayer::CleanupPlayScene()
 	if (!playScenePath.empty())
 	{
 		std::error_code errorCode;
-		std::filesystem::remove(playScenePath, errorCode);
+		std::filesystem::remove(ResolveDeploymentPath(playScenePath), errorCode);
 		playScenePath.clear();
 	}
 }
@@ -249,7 +270,9 @@ void buki::EditorLayer::DrawPlayControls()
 
 void buki::EditorLayer::DrawProjectSettings()
 {
-	if (!ImGui::Begin("Project Settings", &showProjectSettings))
+	const char* title = projectSettingsDirty ? "Project Settings *###ProjectSettings" : "Project Settings###ProjectSettings";
+
+	if (!ImGui::Begin(title, &showProjectSettings))
 	{
 		ImGui::End();
 		return;
@@ -257,13 +280,33 @@ void buki::EditorLayer::DrawProjectSettings()
 
 	ProjectSettings& project = Engine::Get().Project();
 
+	const auto openScene = [this](const std::string& name)
+		{
+			IAssetBehavior* behavior = state.assetBehaviors.Find(AssetType::Scene);
+
+			if (behavior == nullptr)
+			{
+				return;
+			}
+
+			BrowserEntry entry;
+			entry.path = ToAssetRelativePath(std::filesystem::absolute(ProjectSettings::SceneFilePath(name)).lexically_normal());
+			entry.displayName = name + ".scene";
+			entry.type = BrowserVisualType::Scene;
+			entry.payloadType = "SCENE";
+
+			behavior->OnDoubleClick(state, entry);
+		};
+
 	ImGui::SeparatorText("Scenes in build");
-	ImGui::TextDisabled("Order matters: LoadNextScene() follows this list.");
+	ImGui::TextDisabled("Scenes load from Deployment/Scenes. Order matters: LoadNextScene() follows this list.");
 
 	const bool hasSelection = !state.selectedScenePath.empty();
 	const std::string selectedName = hasSelection ? state.selectedScenePath.stem().string() : std::string();
+	const bool selectedExists = hasSelection && ProjectSettings::IsBuildableScenePath(state.selectedScenePath.generic_string());
+	const bool canAddSelected = selectedExists && !project.Contains(selectedName);
 
-	ImGui::BeginDisabled(!hasSelection || project.Contains(selectedName));
+	ImGui::BeginDisabled(!canAddSelected);
 
 	if (ImGui::Button("Add selected scene"))
 	{
@@ -273,11 +316,61 @@ void buki::EditorLayer::DrawProjectSettings()
 		{
 			project.startScene = selectedName;
 		}
+
+		projectSettingsDirty = true;
 	}
 
 	ImGui::EndDisabled();
 	ImGui::SameLine();
-	ImGui::TextDisabled("%s", hasSelection ? selectedName.c_str() : "Select a scene in the Content Browser");
+
+	if (ImGui::Button("Add all from folder"))
+	{
+		for (const std::string& name : ProjectSettings::ScanSceneFolder())
+		{
+			if (!project.Contains(name))
+			{
+				project.scenes.push_back(name);
+				projectSettingsDirty = true;
+			}
+		}
+
+		if (!project.Contains(project.startScene) && !project.scenes.empty())
+		{
+			project.startScene = project.scenes.front();
+		}
+	}
+
+	ImGui::SameLine();
+
+	if (ImGui::Button("Remove missing"))
+	{
+		const size_t before = project.scenes.size();
+
+		project.scenes.erase(std::remove_if(project.scenes.begin(), project.scenes.end(), [](const std::string& name) { return !ProjectSettings::SceneFileExists(name); }), project.scenes.end());
+
+		if (project.scenes.size() != before)
+		{
+			projectSettingsDirty = true;
+		}
+
+		if (!project.Contains(project.startScene) && !project.scenes.empty())
+		{
+			project.startScene = project.scenes.front();
+		}
+	}
+
+	if (hasSelection && !selectedExists)
+	{
+		ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.4f, 1.0f), "%s is not in Deployment/Scenes, so the Game cannot load it by name.", selectedName.c_str());
+	}
+	else if (hasSelection)
+	{
+		ImGui::TextDisabled("Selected: %s", selectedName.c_str());
+	}
+	else
+	{
+		ImGui::TextDisabled("Select a scene in the Content Browser to add it.");
+	}
 
 	int removeIndex = -1;
 	int moveFrom = -1;
@@ -288,12 +381,38 @@ void buki::EditorLayer::DrawProjectSettings()
 	{
 		ImGui::PushID(i);
 
-		const bool isStart = project.scenes[i] == project.startScene;
+		const std::string& name = project.scenes[i];
+		const bool exists = ProjectSettings::SceneFileExists(name);
+		const bool isStart = name == project.startScene;
 
 		ImGui::Text("%d", i);
 		ImGui::SameLine(40.0f);
-		ImGui::TextUnformatted(project.scenes[i].c_str());
-		ImGui::SameLine(260.0f);
+
+		if (!exists)
+		{
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.45f, 0.4f, 1.0f));
+		}
+
+		ImGui::TextUnformatted(name.c_str());
+
+		if (!exists)
+		{
+			ImGui::PopStyleColor();
+			ImGui::SameLine(200.0f);
+			ImGui::TextDisabled("(file missing)");
+		}
+
+		ImGui::SameLine(160.0f);
+
+		ImGui::BeginDisabled(!exists);
+
+		if (ImGui::SmallButton("Open"))
+		{
+			openScene(name);
+		}
+
+		ImGui::EndDisabled();
+		ImGui::SameLine();
 
 		if (ImGui::SmallButton("Up") && i > 0)
 		{
@@ -313,7 +432,8 @@ void buki::EditorLayer::DrawProjectSettings()
 
 		if (ImGui::SmallButton(isStart ? "Start *" : "Set start"))
 		{
-			project.startScene = project.scenes[i];
+			project.startScene = name;
+			projectSettingsDirty = true;
 		}
 
 		ImGui::SameLine();
@@ -326,9 +446,41 @@ void buki::EditorLayer::DrawProjectSettings()
 		ImGui::PopID();
 	}
 
+	ImGui::Button("Drop scene assets here", ImVec2(-FLT_MIN, 32.0f));
+
+	if (ImGui::BeginDragDropTarget())
+	{
+		if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENE"))
+		{
+			std::string dropped(static_cast<const char*>(payload->Data), static_cast<size_t>(payload->DataSize));
+			dropped.erase(std::find(dropped.begin(), dropped.end(), '\0'), dropped.end());
+
+			const std::string droppedName = std::filesystem::path(dropped).stem().string();
+
+			if (!ProjectSettings::IsBuildableScenePath(dropped))
+			{
+				console.Add(ConsoleLevel::Warning, "Editor", dropped + " is not in Deployment/Scenes, so the Game cannot load it by name.");
+			}
+			else if (!project.Contains(droppedName))
+			{
+				project.scenes.push_back(droppedName);
+
+				if (project.scenes.size() == 1)
+				{
+					project.startScene = droppedName;
+				}
+
+				projectSettingsDirty = true;
+			}
+		}
+
+		ImGui::EndDragDropTarget();
+	}
+
 	if (moveFrom >= 0)
 	{
 		std::swap(project.scenes[moveFrom], project.scenes[moveTo]);
+		projectSettingsDirty = true;
 	}
 
 	if (removeIndex >= 0)
@@ -339,17 +491,36 @@ void buki::EditorLayer::DrawProjectSettings()
 		{
 			project.startScene = project.scenes.front();
 		}
+
+		projectSettingsDirty = true;
+	}
+
+	if (!project.scenes.empty() && !ProjectSettings::SceneFileExists(project.startScene))
+	{
+		ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.4f, 1.0f), "Start scene %s has no file.", project.startScene.c_str());
 	}
 
 	ImGui::SeparatorText("Display");
+
 	ImGui::SetNextItemWidth(100.0f);
-	ImGui::InputInt("Reference width", &project.referenceWidth);
+	projectSettingsDirty |= ImGui::InputInt("Reference width", &project.referenceWidth);
+
 	ImGui::SetNextItemWidth(100.0f);
-	ImGui::InputInt("Reference height", &project.referenceHeight);
+	projectSettingsDirty |= ImGui::InputInt("Reference height", &project.referenceHeight);
+
 	project.referenceWidth = std::max(project.referenceWidth, 1);
 	project.referenceHeight = std::max(project.referenceHeight, 1);
 
-	ImGui::TextDisabled("Aspect mode: %s (used by the camera step)", project.aspectMode.c_str());
+	const char* aspectModes[] = { "keep", "expand" };
+	int aspectIndex = project.aspectMode == "expand" ? 1 : 0;
+
+	ImGui::SetNextItemWidth(120.0f);
+
+	if (ImGui::Combo("Aspect mode", &aspectIndex, aspectModes, IM_ARRAYSIZE(aspectModes)))
+	{
+		project.aspectMode = aspectModes[aspectIndex];
+		projectSettingsDirty = true;
+	}
 
 	ImGui::Separator();
 
@@ -357,6 +528,7 @@ void buki::EditorLayer::DrawProjectSettings()
 	{
 		if (project.Save("ProjectSettings.json"))
 		{
+			projectSettingsDirty = false;
 			console.Add(ConsoleLevel::Info, "Editor", "Saved ProjectSettings.json");
 		}
 		else
@@ -376,9 +548,9 @@ void buki::EditorLayer::Render()
 	DrawDockspace();
 
 	if (state.showHierarchy) hierarchyPanel.Render(state);
-	
+
 	if (state.showInspector) inspectorPanel.Render(state);
-	
+
 	if (state.showSceneView) sceneViewPanel.Render(state);
 
 	state.assetEditorWindows.DrawWindows();
@@ -596,6 +768,7 @@ void buki::EditorLayer::DrawMenuBar()
 		ImGui::MenuItem("Content Browser", nullptr, &state.showContentBrowser);
 		ImGui::MenuItem("ImGui Demo", nullptr, &state.showDemoWindow);
 		ImGui::MenuItem("Console", nullptr, &showConsole);
+		ImGui::MenuItem("Project Settings", nullptr, &showProjectSettings);
 		ImGui::EndMenu();
 	}
 

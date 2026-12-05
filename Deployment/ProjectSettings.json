@@ -1,0 +1,16 @@
+{
+    "display": {
+        "aspectMode": "keep",
+        "referenceHeight": 1080,
+        "referenceWidth": 1920
+    },
+    "scenes": [
+        "Menu",
+        "Ag_Lvl_1",
+        "Shapes",
+        "AngryBird",
+        "Ag_Lvl_2",
+        "Ag_Lvl_3"
+    ],
+    "startScene": "Menu"
+}

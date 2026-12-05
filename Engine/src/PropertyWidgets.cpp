@@ -316,7 +316,11 @@ bool buki::PropertyWidgets::DrawComponentProperties(Component* component, Proper
             ImGui::SeparatorText(currentGroup.c_str());
         }
 
-        changed = DrawPropertyRow(info, component, mode) || changed;
+        if (DrawPropertyRow(info, component, mode))
+        {
+            component->MarkDirty();
+            changed = true;
+        }
     }
 
     return changed;

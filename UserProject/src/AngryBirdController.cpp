@@ -9,6 +9,9 @@
 #include "Button.h"
 #include "Sprite.h"
 
+#include <iostream>
+#include <algorithm>
+
 buki::AngryBirdController::AngryBirdController(Entity* _entity) : MonoBehaviour(_entity) {}
 
 void buki::AngryBirdController::Start()
@@ -29,7 +32,7 @@ void buki::AngryBirdController::Start()
 		}
 	}
 
-	
+
 }
 
 void buki::AngryBirdController::Destroy()
@@ -61,14 +64,14 @@ void buki::AngryBirdController::Update(const float dt)
 	std::vector<Entity*> entities;
 	if (Input().IsMouseButtonDown(0) && !UIHovered)
 	{
-		if (!thrown)
+		if (!thrown) // ENTER AIMING
 		{
 			aiming = true;
 			thrown = true;
 			clickPos = mousePos;
 			Audio().PlaySFX(aimingSoundHandle);
 		}
-		else
+		else // LEFT MOUSE WHEN THROWN
 		{
 			Reset();
 			thrown = false;
@@ -78,7 +81,7 @@ void buki::AngryBirdController::Update(const float dt)
 	{
 		if (Input().IsMouseButtonUp(0))
 		{
-			if (aiming)
+			if (aiming) // THROW
 			{
 				aiming = false;
 				clickPos = { 0.0f,0.0f };
@@ -93,8 +96,32 @@ void buki::AngryBirdController::Update(const float dt)
 			t.SetPosition(slignPos);
 		}
 	}
+	else if (thrown) // While Is Thrown
+	{
+		timeInAir += dt;
+		Sprite* sprite = m_Entity->GetComponent<Sprite>();
+		Color color = sprite->GetColor();
+		RigidBody* rb = m_Entity->GetComponent<RigidBody>();
+		Circle* circle = m_Entity->GetComponent<Circle>();
+		Vector2 vel = rb->GetVelocity();
+		float colorValuesX = std::clamp(abs(vel.x / 10), 0.3f, 0.8f);
+		float colorValuesY = std::clamp(abs(vel.y / 5), 0.3f, 0.8f);
+		color.r = colorValuesY;
+		color.g = colorValuesY;
+		color.b = colorValuesY;
+		color.a = colorValuesX;
 
-	
+		sprite->SetColor(color);
+
+		Vector2 scale = m_Entity->Tm().GetScale();
+		scale.x += timeInAir / 1000;
+		scale.y += timeInAir / 1000;
+		//circle->def.density += scale.x;
+		//circle->MarkDirty();
+		m_Entity->SetScale(scale);
+	}
+
+
 }
 
 void buki::AngryBirdController::OnCollisionEnter(Entity* other)
@@ -152,6 +179,7 @@ void buki::AngryBirdController::Reset()
 	auto& t = m_Entity->Tm();
 	t.SetPosition(anchorPos);
 	t.SetRotation(0.0f);
+	timeInAir = 0.0f;
 }
 
 void buki::AngryBirdController::AddCollisionSound(const std::string& sound)

@@ -19,6 +19,8 @@ namespace buki
 
 		void Set() override;
 
+		void Refresh() override;
+
 		void SetPath(const std::string& path);
 		const std::string& GetPath() const { return m_Path; }
 
@@ -44,7 +46,6 @@ namespace buki
 		RectF GetSourceRectPixels() const { return m_SourceRectPixels; }
 		void SetSourceRectPixels(const RectF& rect) { m_SourceRectPixels = rect; }
 
-	public:
 		const std::vector<PropertyInfo>& GetProperties() const override
 		{
 			static std::vector<PropertyInfo> properties = {
@@ -60,6 +61,7 @@ namespace buki
 			return properties;
 		}
 	private:
+		void ReloadTexture();
 		Texture2D* m_Texture = nullptr;
 		Flip m_Flip{};
 		std::string m_Path;

@@ -1,12 +1,10 @@
 {
     "camera": {
         "position": {
-            "x": -0.3145207166671753,
-            "y": 0.4896688461303711
+            "x": 1.4271373748779297,
+            "y": 0.3361930847167969
         },
-        "viewportHeight": 1080.0,
-        "viewportWidth": 1920.0,
-        "zoom": 0.6575168371200562
+        "zoom": 0.49717727303504944
     },
     "entities": {
         "Background": {
@@ -133,7 +131,8 @@
                             "g": 0.0,
                             "r": 1.0
                         },
-                        "shapeDraw": false
+                        "shapeDraw": false,
+                        "shapeThickness": 1.0
                     }
                 },
                 "RigidBody": {
@@ -2003,7 +2002,7 @@
             "physics": true,
             "position": {
                 "x": 0.0,
-                "y": 10.300000190734863
+                "y": -10.300000190734863
             },
             "rotation": 0.0,
             "size": {
@@ -2044,7 +2043,8 @@
                             "g": 0.0,
                             "r": 1.0
                         },
-                        "shapeDraw": false
+                        "shapeDraw": false,
+                        "shapeThickness": 1.0
                     }
                 },
                 "BricksBehaviour": {
@@ -2104,7 +2104,7 @@
             "physics": true,
             "position": {
                 "x": 13.19999885559082,
-                "y": 8.675000190734863
+                "y": -8.699999809265137
             },
             "rotation": 0.0,
             "size": {
@@ -2145,7 +2145,8 @@
                             "g": 0.0,
                             "r": 1.0
                         },
-                        "shapeDraw": false
+                        "shapeDraw": false,
+                        "shapeThickness": 1.0
                     }
                 },
                 "BricksBehaviour": {
@@ -2205,7 +2206,7 @@
             "physics": true,
             "position": {
                 "x": 15.44999885559082,
-                "y": 8.675000190734863
+                "y": -8.699999809265137
             },
             "rotation": 0.0,
             "size": {
@@ -2246,7 +2247,8 @@
                             "g": 0.0,
                             "r": 1.0
                         },
-                        "shapeDraw": false
+                        "shapeDraw": false,
+                        "shapeThickness": 1.0
                     }
                 },
                 "BricksBehaviour": {
@@ -2306,7 +2308,7 @@
             "physics": true,
             "position": {
                 "x": 17.69999885559082,
-                "y": 8.675000190734863
+                "y": -8.699999809265137
             },
             "rotation": 0.0,
             "size": {
@@ -2347,7 +2349,8 @@
                             "g": 0.0,
                             "r": 1.0
                         },
-                        "shapeDraw": false
+                        "shapeDraw": false,
+                        "shapeThickness": 1.0
                     }
                 },
                 "BricksBehaviour": {
@@ -2407,7 +2410,7 @@
             "physics": true,
             "position": {
                 "x": 16.57499885559082,
-                "y": 7.175000190734863
+                "y": -7.199999809265137
             },
             "rotation": 1.5707963705062866,
             "size": {
@@ -2448,7 +2451,8 @@
                             "g": 0.0,
                             "r": 1.0
                         },
-                        "shapeDraw": false
+                        "shapeDraw": false,
+                        "shapeThickness": 1.0
                     }
                 },
                 "BricksBehaviour": {
@@ -2508,7 +2512,7 @@
             "physics": true,
             "position": {
                 "x": 14.32499885559082,
-                "y": 7.175000190734863
+                "y": -7.199999809265137
             },
             "rotation": 1.5707963705062866,
             "size": {
@@ -2549,7 +2553,8 @@
                             "g": 0.0,
                             "r": 1.0
                         },
-                        "shapeDraw": false
+                        "shapeDraw": false,
+                        "shapeThickness": 1.0
                     }
                 },
                 "BricksBehaviour": {
@@ -2609,7 +2614,7 @@
             "physics": true,
             "position": {
                 "x": 16.57499885559082,
-                "y": 5.675000190734863
+                "y": -5.699999809265137
             },
             "rotation": 0.0,
             "size": {
@@ -2650,7 +2655,8 @@
                             "g": 0.0,
                             "r": 1.0
                         },
-                        "shapeDraw": false
+                        "shapeDraw": false,
+                        "shapeThickness": 1.0
                     }
                 },
                 "BricksBehaviour": {
@@ -2710,7 +2716,7 @@
             "physics": true,
             "position": {
                 "x": 14.32499885559082,
-                "y": 5.675000190734863
+                "y": -5.699999809265137
             },
             "rotation": 0.0,
             "size": {
@@ -2751,7 +2757,8 @@
                             "g": 0.0,
                             "r": 1.0
                         },
-                        "shapeDraw": false
+                        "shapeDraw": false,
+                        "shapeThickness": 1.0
                     }
                 },
                 "BricksBehaviour": {
@@ -2811,7 +2818,7 @@
             "physics": true,
             "position": {
                 "x": 15.44999885559082,
-                "y": 4.175000190734863
+                "y": -4.199999809265137
             },
             "rotation": 1.5707963705062866,
             "size": {
@@ -2891,7 +2898,7 @@
             "physics": false,
             "position": {
                 "x": 1.5,
-                "y": -9.800000190734863
+                "y": 9.800000190734863
             },
             "rotation": 0.0,
             "size": {
@@ -2906,7 +2913,7 @@
             "physics": false,
             "position": {
                 "x": -11.819999694824219,
-                "y": 6.300000190734863
+                "y": -6.300000190734863
             },
             "rotation": 0.0,
             "size": {
@@ -2949,7 +2956,8 @@
                             "g": 1.0,
                             "r": 0.0
                         },
-                        "shapeDraw": false
+                        "shapeDraw": false,
+                        "shapeThickness": 1.0
                     }
                 },
                 "Sprite": {
@@ -2984,7 +2992,7 @@
             "physics": false,
             "position": {
                 "x": -11.819999694824219,
-                "y": 6.300000190734863
+                "y": -6.300000190734863
             },
             "rotation": 0.0,
             "size": {
@@ -3064,7 +3072,7 @@
             "physics": false,
             "position": {
                 "x": -1.5,
-                "y": -9.800000190734863
+                "y": 9.800000190734863
             },
             "rotation": 0.0,
             "size": {
@@ -3107,7 +3115,7 @@
             "physics": false,
             "position": {
                 "x": -12.0,
-                "y": 7.800000190734863
+                "y": -7.800000190734863
             },
             "rotation": 0.0,
             "size": {
@@ -3150,7 +3158,7 @@
             "physics": false,
             "position": {
                 "x": -12.0,
-                "y": 7.800000190734863
+                "y": -7.800000190734863
             },
             "rotation": 0.0,
             "size": {

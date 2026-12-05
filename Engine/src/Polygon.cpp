@@ -1,132 +1,102 @@
-#pragma once
 #include "Polygon.h"
 
-#include "box2d.h"
-#include "Entity.h"
 #include "Engine.h"
+#include "Entity.h"
 #include "RigidBody.h"
-#include "BukiContainers.h"
-#include "Units.h"
 #include "PolygonGeometry.h"
-#include <cmath>
-#include <glm/gtc/type_ptr.hpp>
+
+#include <glm/vec2.hpp>
 
 #include <algorithm>
+#include <cmath>
+#include <vector>
 
-void buki::Polygon::Draw(float alpha)
+namespace
 {
-	const auto& t = m_Entity->Tm();
-    const Vector2 pos = t.GetPosition();
-    const float angle = t.GetRotation().GetRadians();
+    constexpr int kMinSegments = 3;
+    constexpr int kMaxPhysicsSegments = 8;
+}
+
+float buki::Polygon::GetScaledRadius() const
+{
+    if (!std::isfinite(def.radius) || def.radius <= 0.0f)
+    {
+        return 0.0f;
+    }
+
+    return def.radius * GetUniformScale();
+}
+
+// A polygon with a RigidBody is limited to what Box2D supports, in drawing as well as physics.
+// The authored value is never modified.
+int buki::Polygon::GetEffectiveSegments() const
+{
+    int segments = std::max(def.segments, kMinSegments);
+
+    if (m_Entity->GetComponent<RigidBody>() != nullptr)
+    {
+        segments = std::min(segments, kMaxPhysicsSegments);
+    }
+
+    return segments;
+}
+
+void buki::Polygon::Draw(float /*alpha*/)
+{
+    const float radius = GetScaledRadius();
+
+    if (radius <= 0.0f)
+    {
+        return;
+    }
+
+    const Vector2 center = ToWorldCenter(def.positionOffset);
+    const float angle = m_Entity->Tm().GetRotation().GetRadians();
+    const int segments = GetEffectiveSegments();
 
     if (def.fillDraw)
     {
-        Graphics().FillPolygon(pos, def.radius, angle, def.fillColor, def.segments);
+        Graphics().FillPolygon(center, radius, angle, def.fillColor, segments);
     }
 
     if (def.shapeDraw)
     {
         const LineStyle lineStyle{ def.shapeThickness, LineThicknessSpace::ScreenPixels };
-        Graphics().DrawPolygonOutline(pos, def.radius, angle, def.shapeColor, def.segments, lineStyle);
+        Graphics().DrawPolygonOutline(center, radius, angle, def.shapeColor, segments, lineStyle);
     }
-}
-
-void buki::Polygon::Start()
-{
-}
-
-void buki::Polygon::Destroy()
-{
 }
 
 void buki::Polygon::SetPhysics()
 {
-    if (m_Entity == nullptr)
+    const float radius = GetScaledRadius();
+
+    if (radius <= 0.0f)
     {
-        Log().LogError("Cannot set physics on polygon because entity has no rigidbody.");
+        Log().LogError("Polygon on entity " + m_Entity->GetName() + " needs a radius greater than 0, so no physics shape was created.");
         return;
     }
 
-    RigidBody* rigidBody = m_Entity->GetComponent<RigidBody>();
-
-    if (rigidBody == nullptr)
+    if (def.segments > kMaxPhysicsSegments)
     {
-        return;
+        Log().LogWarning("Polygon on entity " + m_Entity->GetName() + " has " + std::to_string(def.segments) + " sides, but its physics shape is limited to 8.");
     }
 
-    if (def.segments < 3)
-    {
-        def.segments = 3;
-        Log().LogError("Polygon segments must be greater than or equal to 3. Defaulting to 3.");
-    }
+    const std::vector<glm::vec2> vertices = MakeRegularPolygonVertices(radius, GetEffectiveSegments());
+    const Vector2 center = ToLocalOffset(def.positionOffset);
 
-    if (def.segments > 8)
-    {
-        def.segments = 8;
-        Log().LogError("Polygon segments must be less than or equal to 8. Defaulting to 8.");
-    }
-
-    if (!std::isfinite(def.radius) || def.radius <= 0.0f)
-    {
-        def.radius = 1.0f;
-        Log().LogError("Polygon radius must be greater than 0. Defaulting to 1.0f.");
-    }
-
-    const BodyId bodyId = rigidBody->GetBodyId();
-    const b2BodyId physicsBodyId{ bodyId.index1, bodyId.world0, bodyId.generation };
-
-    if (!b2Body_IsValid(physicsBodyId))
-    {
-        Log().LogError("Cannot create polygon shape: invalid physics body.");
-        return;
-    }
-
-    const std::vector<glm::vec2> vertices = MakeRegularPolygonVertices(def.radius, def.segments);
-
-    std::vector<b2Vec2> points;
+    std::vector<Vector2> points;
     points.reserve(vertices.size());
 
     for (const glm::vec2& vertex : vertices)
     {
-        points.push_back({ vertex.x, vertex.y });
+        points.emplace_back(vertex.x + center.x, vertex.y + center.y);
     }
 
-    const b2Hull hull = b2ComputeHull(points.data(), static_cast<int>(points.size()));
-
-    if (hull.count < 3)
-    {
-        Log().LogError("Cannot create polygon shape: hull generation failed.");
-        return;
-    }
-
-    const b2Polygon polygon = b2MakePolygon(&hull, 0.0f);
-
-    b2ShapeDef shapeDef = b2DefaultShapeDef();
-    shapeDef.density = def.density;
-    shapeDef.material.friction = def.friction;
-    shapeDef.material.restitution = def.restitution;
-    shapeDef.enableContactEvents = true;
-    shapeDef.userData = m_Entity;
-    shapeDef.isSensor = def.isSensor;
-
-    const b2ShapeId physicsShapeId = b2CreatePolygonShape(physicsBodyId, &shapeDef, &polygon);
-    const ShapeId sId = { physicsShapeId.index1, physicsShapeId.world0, physicsShapeId.generation };
-
-    if (!b2Shape_IsValid(physicsShapeId))
-    {
-        Log().LogError("Cannot create polygon shape: shape creation failed.");
-        return;
-    }
-
-    SetShapeId(sId);
-    Physics().Listen(m_Entity);
+    const ShapePhysicsParams params{ def.density, def.friction, def.restitution, def.isSensor };
+    CreatePolygonShape(points, params);
 }
 
-void buki::Polygon::Set()
+void buki::Polygon::AppendPhysicsKey(std::vector<float>& key) const
 {
-    if (!m_Entity->GetComponent<RigidBody>())
-    {
-        return;
-    }
-    m_Entity->ActivatePhysics();
+    key.insert(key.end(), { def.radius, static_cast<float>(GetEffectiveSegments()), def.positionOffset.x, def.positionOffset.y, def.density, def.friction, def.restitution, def.isSensor ? 1.0f : 0.0f });
 }

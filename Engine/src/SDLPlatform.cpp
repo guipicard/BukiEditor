@@ -335,4 +335,13 @@ namespace buki
 		m_DrawableWidth = 0;
 		m_DrawableHeight = 0;
 	}
+
+	void SDLPlatform::SetWindowSize(int width, int height)
+	{
+		if (m_Window != nullptr)
+		{
+			SDL_SetWindowSize(m_Window, width, height);
+			UpdateWindowSizeCache();
+		}
+	}
 }

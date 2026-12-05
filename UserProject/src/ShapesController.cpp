@@ -211,7 +211,7 @@ void buki::ShapesController::DrawBoxShape()
 void buki::ShapesController::DrawBoxBoth()
 {
 	buki::ShapesController* controller = buki::Engine::Get().World().FindEntityByName("controller")->GetComponent<buki::ShapesController>();
-	controller->SetDrawBoxFill(false);
+	controller->SetDrawBoxFill(true);
 	controller->SetDrawBoxShape(true);
 
 	for (auto e : buki::Engine::Get().World().GetEntitiesInWorld())
@@ -229,8 +229,8 @@ void buki::ShapesController::DrawBoxBoth()
 void buki::ShapesController::DrawCircleFill()
 {
 	buki::ShapesController* controller = buki::Engine::Get().World().FindEntityByName("controller")->GetComponent<buki::ShapesController>();
-	controller->SetDrawCircleFill(false);
-	controller->SetDrawCircleShape(true);
+	controller->SetDrawCircleFill(true);
+	controller->SetDrawCircleShape(false);
 
 	for (auto e : buki::Engine::Get().World().GetEntitiesInWorld())
 	{
@@ -266,7 +266,7 @@ void buki::ShapesController::DrawCircleShape()
 void buki::ShapesController::DrawCircleBoth()
 {
 	buki::ShapesController* controller = buki::Engine::Get().World().FindEntityByName("controller")->GetComponent<buki::ShapesController>();
-	controller->SetDrawCircleFill(false);
+	controller->SetDrawCircleFill(true);
 	controller->SetDrawCircleShape(true);
 
 	for (auto e : buki::Engine::Get().World().GetEntitiesInWorld())
@@ -284,8 +284,8 @@ void buki::ShapesController::DrawCircleBoth()
 void buki::ShapesController::DrawPolygonFill()
 {
 	buki::ShapesController* controller = buki::Engine::Get().World().FindEntityByName("controller")->GetComponent<buki::ShapesController>();
-	controller->SetDrawPolygonFill(false);
-	controller->SetDrawPolygonShape(true);
+	controller->SetDrawPolygonFill(true);
+	controller->SetDrawPolygonShape(false);
 
 	for (auto e : buki::Engine::Get().World().GetEntitiesInWorld())
 	{
@@ -320,7 +320,7 @@ void buki::ShapesController::DrawPolygonShape()
 void buki::ShapesController::DrawPolygonBoth()
 {
 	buki::ShapesController* controller = buki::Engine::Get().World().FindEntityByName("controller")->GetComponent<buki::ShapesController>();
-	controller->SetDrawPolygonFill(false);
+	controller->SetDrawPolygonFill(true);
 	controller->SetDrawPolygonShape(true);
 
 	for (auto e : buki::Engine::Get().World().GetEntitiesInWorld())

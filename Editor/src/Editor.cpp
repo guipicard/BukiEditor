@@ -18,6 +18,8 @@
 #endif
 
 #include "EditorViewportFramebuffer.h"
+#include "EditorLogger.h"
+#include "Memory.h"
 
 buki::Editor::Editor() = default;
 buki::Editor::~Editor() = default;
@@ -27,6 +29,8 @@ bool buki::Editor::Init()
 #ifdef _WIN32
 	::SetProcessDPIAware();
 #endif
+
+	buki::Engine::Get().SetLogger(buki::MakeScope<buki::EditorLogger>(editorLayer.Console()));
 
 	if (!buki::Engine::Get().Init("Buki Editor", 1920, 1080))
 	{

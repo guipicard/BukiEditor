@@ -1,77 +1,54 @@
-#pragma once
 #include "Box.h"
 
-#include "box2d.h"
-#include "Entity.h"
 #include "Engine.h"
-#include "RigidBody.h"
-#include "BukiContainers.h"
-#include "Units.h"
+#include "Entity.h"
 
-
-void buki::Box::Draw(float alpha)
+buki::Vector2 buki::Box::GetScaledSize() const
 {
-	const auto& t = m_Entity->Tm();
-	const Vector2 pos = t.GetPosition();
-	const float angle = t.GetRotation().GetRadians();
-	
-	if (def.size.x <= 0.0f || def.size.y <= 0.0f)
-	{
-		return;
-	}
-
-	if (def.fillDraw)
-	{
-		Graphics().FillRect(pos, def.size, angle, def.fillColor);
-	}
-
-	if (def.shapeDraw)
-	{
-		const LineStyle lineStyle{ def.shapeThickness, LineThicknessSpace::ScreenPixels };
-		Graphics().DrawRectOutline(pos, def.size, angle, def.shapeColor, lineStyle);
-	}
+    const Vector2 scale = GetAbsScale();
+    return Vector2{ def.size.x * scale.x, def.size.y * scale.y };
 }
 
-void buki::Box::Start()
+void buki::Box::Draw(float /*alpha*/)
 {
-}
+    const Vector2 size = GetScaledSize();
 
-void buki::Box::Destroy()
-{
+    if (size.x <= 0.0f || size.y <= 0.0f)
+    {
+        return;
+    }
+
+    const Vector2 center = ToWorldCenter(def.positionOffset);
+    const float angle = m_Entity->Tm().GetRotation().GetRadians();
+
+    if (def.fillDraw)
+    {
+        Graphics().FillRect(center, size, angle, def.fillColor);
+    }
+
+    if (def.shapeDraw)
+    {
+        const LineStyle lineStyle{ def.shapeThickness, LineThicknessSpace::ScreenPixels };
+        Graphics().DrawRectOutline(center, size, angle, def.shapeColor, lineStyle);
+    }
 }
 
 void buki::Box::SetPhysics()
 {
-	RigidBody* rb = m_Entity->GetComponent<RigidBody>();
-	if (!rb)
-	{
-		return;
-	}
+    const Vector2 size = GetScaledSize();
 
-	b2ShapeDef shapeDef = b2DefaultShapeDef();
-	shapeDef.density = def.density;
-	shapeDef.material.friction = def.friction;
-	shapeDef.material.restitution = def.restitution;
-	shapeDef.enableContactEvents = true;
-	shapeDef.userData = m_Entity;
-	shapeDef.isSensor = def.isSensor;
-	//shapeDef.filter.maskBits = def.filter;
+    if (size.x <= 0.0f || size.y <= 0.0f)
+    {
+        Log().LogWarning("Box on entity " + m_Entity->GetName() + " has no size, so no physics shape was created.");
+        return;
+    }
 
-	BodyId bId = rb->GetBodyId();
-	b2BodyId b2Id = b2BodyId{ bId.index1, bId.world0, bId.generation };
-	b2Polygon box = b2MakeBox(def.size.x / 2.0f, def.size.y / 2.0f);
-	b2ShapeId s2Id = b2CreatePolygonShape(b2Id, &shapeDef, &box);
-	ShapeId sId = { s2Id.index1, s2Id.world0, s2Id.generation };
-
-	SetShapeId(sId);
-	Physics().Listen(m_Entity);
+    const ShapePhysicsParams params{ def.density, def.friction, def.restitution, def.isSensor };
+    CreateBoxShape(Vector2{ size.x * 0.5f, size.y * 0.5f }, ToLocalOffset(def.positionOffset), params);
 }
 
-void buki::Box::Set()
+void buki::Box::AppendPhysicsKey(std::vector<float>& key) const
 {
-	if (!m_Entity->GetComponent<RigidBody>())
-	{
-		return;
-	}
-	m_Entity->ActivatePhysics();
+    // def.filter is left out until it is applied in SetPhysics.
+    key.insert(key.end(), { def.size.x, def.size.y, def.positionOffset.x, def.positionOffset.y, def.density, def.friction, def.restitution, def.isSensor ? 1.0f : 0.0f });
 }

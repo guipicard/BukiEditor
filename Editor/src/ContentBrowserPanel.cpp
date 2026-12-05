@@ -145,6 +145,7 @@ void buki::ContentBrowserPanel::Render(EditorState& state)
 		const bool selected = state.selectedItem == item.path;
 
 		const bool clicked = DrawBrowserTile(item, thumbnailSize, selected);
+		DrawInBuildBadge(item);
 		const bool hovered = ImGui::IsItemHovered();
 		const bool doubleClicked = hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
 		const bool rightClicked = hovered && ImGui::IsMouseReleased(ImGuiMouseButton_Right);

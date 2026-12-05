@@ -27,6 +27,11 @@ namespace buki
 
 		const auto& t = m_Entity->Tm();
 		const Vector2 pos = t.GetPosition() + m_PositionOffset;
+		const Vector2 scale = t.GetScale();
+		const float width = m_ImageSize.x * std::abs(scale.x);
+		const float height = m_ImageSize.y * std::abs(scale.y);
+		const bool flipH = m_Flip.h != (scale.x < 0.0f);
+		const bool flipV = m_Flip.v != (scale.y < 0.0f);
 
 		RectF source = m_SourceRectPixels;
 		if (!m_UseSourceRect)
@@ -43,17 +48,21 @@ namespace buki
 			*m_Texture,
 			Camera(),
 			glm::vec2{ pos.x, pos.y },
-			m_ImageSize.x,
-			m_ImageSize.y,
+			width,
+			height,
 			source,
 			t.GetRotation().GetRadians(),
-			m_Flip.h,
-			m_Flip.v,
+			flipH,
+			flipV,
 			m_Color
 		);
 	}
 
-	void Sprite::Set()
+	void Sprite::Set() { ReloadTexture(); }
+
+	void Sprite::Refresh() { ReloadTexture(); }
+
+	void Sprite::ReloadTexture()
 	{
 		m_Texture = nullptr;
 
@@ -63,12 +72,23 @@ namespace buki
 			std::transform(deCap.begin(), deCap.end(), deCap.begin(), ::tolower);
 			m_Texture = Textures().Load(m_Path, deCap.find("deployment"));
 		}
+		if (m_ImageSize == Vector2())
+		{
+			m_ImageSize = { (float)m_Texture->width, (float)m_Texture->width };
+		}
 	}
 
 	void Sprite::SetPath(const std::string& path)
 	{
+		if (m_Path == path)
+		{
+			return;
+		}
+
 		m_Path = path;
+		MarkDirty();
 	}
+
 	void Sprite::SetImageSize(Vector2 value)
 	{
 		m_ImageSize = value; 

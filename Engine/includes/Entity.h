@@ -56,34 +56,24 @@ namespace buki
 		void Deserialize(json _doc);
 		void Set(EntityInitializationMode mode = EntityInitializationMode::Runtime);
 
-		
+		void NotifyComponentDirty() { m_HasDirtyComponents = true; }
+		void RefreshDirtyComponents();
+		void RequestPhysicsRebuild();
+		void SetScale(const Vector2& scale);
 
 		template<typename T>
 		T* AddComponent()
 		{
+			if (T* existing = GetComponent<T>())
+			{
+				return existing;
+			}
+
 			T* cmp = new T(this);
-			m_ComponentByType.emplace(&typeid(T), cmp);
-
-			IDrawable* drawable = dynamic_cast<IDrawable*>(cmp);
-			if (drawable != nullptr)
-			{
-				m_Drawable.push_back(drawable);
-			}
-
-			IUpdatable* updatable = dynamic_cast<IUpdatable*>(cmp);
-			if (updatable != nullptr)
-			{
-				m_Updatable.push_back(updatable);
-			}
-
-			IFixedUpdatable* Fixedupdatable = dynamic_cast<IFixedUpdatable*>(cmp);
-			if (Fixedupdatable != nullptr)
-			{
-				m_FixedUpdatable.push_back(Fixedupdatable);
-			}
-
+			RegisterComponent(cmp, &typeid(T));
 			return cmp;
 		}
+
 		template<typename T>
 		T* GetComponent()
 		{
@@ -141,6 +131,9 @@ namespace buki
 
 		Scope<Transform> transform;
 
+		std::vector<Component*> m_Components;
+		void RegisterComponent(Component* component, const type_info* type);
+
 		std::map<const type_info*, Component*> m_ComponentByType;
 		std::vector<IDrawable*> m_Drawable;
 		std::vector<IUpdatable*> m_Updatable;
@@ -153,5 +146,8 @@ namespace buki
 		std::string layer;
 
 		bool m_PhysicsActivationBlocked = false;
+
+		bool m_HasDirtyComponents = false;
+		bool m_RebuildPhysics = false;
 	};
 }

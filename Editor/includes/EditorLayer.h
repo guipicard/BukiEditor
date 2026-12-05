@@ -32,6 +32,7 @@ namespace buki
 		void StartPlay();
 		void StopPlay();
 
+		EditorConsole& Console() { return console; }
 	private:
 		void DrawDockspace();
 		void BuildDefaultLayout(ImGuiID dockspaceId);
@@ -51,7 +52,8 @@ namespace buki
 		bool showConsole = true;
 		bool showProjectSettings = false;
 		std::string playScenePath;
-
+		bool projectSettingsDirty = false;
+		
 
 		EditorState state;
 		HierarchyPanel hierarchyPanel;
@@ -60,5 +62,6 @@ namespace buki
 		ContentBrowserPanel contentBrowserPanel;
 
 		bool firstLayout = true;
+
 	};
 }

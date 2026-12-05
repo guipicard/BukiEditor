@@ -39,8 +39,6 @@ namespace buki
             doc["position"]["x"] = position.x;
             doc["position"]["y"] = position.y;
             doc["zoom"] = zoom;
-            doc["viewportWidth"] = viewportWidth;
-            doc["viewportHeight"] = viewportHeight;
             return doc;
 		}
 
@@ -49,8 +47,6 @@ namespace buki
             position.x = doc["position"].value("x", position.x);
             position.y = doc["position"].value("y", position.y);
             zoom = doc.value("zoom", zoom);
-            viewportWidth = doc.value("viewportWidth", viewportWidth);
-            viewportHeight = doc.value("viewportHeight", viewportHeight);
 		}
     };
 }

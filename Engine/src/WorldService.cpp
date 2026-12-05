@@ -18,6 +18,22 @@
 using json = nlohmann::json;
 namespace fs = std::filesystem;
 
+namespace
+{
+	void RefreshEntities(const std::vector<buki::Entity*>& entities)
+	{
+		const std::vector<buki::Entity*> snapshot = entities;
+
+		for (buki::Entity* entity : snapshot)
+		{
+			if (entity != nullptr)
+			{
+				entity->RefreshDirtyComponents();
+			}
+		}
+	}
+}
+
 buki::WorldService::WorldService()
 {
 	Start();
@@ -30,6 +46,7 @@ void buki::WorldService::Start()
 
 void buki::WorldService::FixedUpdate(const float dt)
 {
+	RefreshEntities(m_EntityInWorld);
 	Engine::Get().Physics().Step(dt);
 	for (auto entity : m_EntityInWorld)
 	{
@@ -44,6 +61,7 @@ void buki::WorldService::Update(float dt)
 		m_EntityInWorld[i]->Update(dt);
 	}
 	CleanEntities();
+	RefreshEntities(m_EntityInWorld);
 	if (m_SceneToLoad != "")
 	{
 		Load(m_SceneToLoad);
@@ -55,6 +73,7 @@ void buki::WorldService::Render(float alpha)
 {
 	for (auto entity : m_EntityInWorld)
 	{
+		entity->RefreshDirtyComponents();
 		entity->Draw(alpha);
 	}
 }
