@@ -135,13 +135,13 @@
         "displayMode": 0,
         "path": "../Deployment/Scenes/Ag_Lvl_1.scene",
         "position": {
-            "x": 2.4378600120544434,
-            "y": 0.745637834072113
+            "x": -2.251166582107544,
+            "y": 2.350234270095825
         },
         "type": ".scene",
         "viewportHeight": 676.0,
         "viewportWidth": 1060.0,
-        "zoom": 0.43232768774032593
+        "zoom": 0.3759371340274811
     },
     "../Deployment/Scenes/Ag_Lvl_2.scene": {
         "displayMode": 2,
@@ -159,13 +159,13 @@
         "displayMode": 2,
         "path": "../Deployment/Scenes/Ag_Lvl_3.scene",
         "position": {
-            "x": 1.4271373748779297,
-            "y": 0.3361930847167969
+            "x": -1.3523534536361694,
+            "y": 2.193880319595337
         },
         "type": ".scene",
         "viewportHeight": 676.0,
         "viewportWidth": 1060.0,
-        "zoom": 0.49717727303504944
+        "zoom": 0.37593746185302734
     },
     "../Deployment/Scenes/AngryBird.scene": {
         "displayMode": 2,
