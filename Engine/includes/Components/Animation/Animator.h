@@ -54,7 +54,12 @@ namespace buki
 		virtual void Destroy() override;
 		virtual void Draw(float alpha) override;
 		virtual void Update(float dt) override;
-		virtual void Set() override;
+		void Initialize() override;
+		void Refresh() override;
+
+		void SetAnimationPath(const std::string& path);
+		void SetSize(const Vector2& size) { m_Size = size; }
+		const Vector2& GetSize() const { return m_Size; }
 
 		void SetAnimationAsset(AnimationAsset* asset);
 		[[nodiscard]] const AnimationAsset GetAnimationAsset() const { return m_Asset; }
@@ -81,13 +86,16 @@ namespace buki
 			{
 				BUKI_PROP_NESTED_ANIMATION_GROUPED(BUKI_FIELD_NESTED(Animator, "params", params, "animationPath", animationPath), "Asset"),
 				BUKI_PROP_NESTED_BOOL_GROUPED(BUKI_FIELD_NESTED(Animator, "params", params, "playOnStart", playOnStart), "Playback"),
-				BUKI_PROP_NESTED_FLOAT_GROUPED(BUKI_FIELD_NESTED(Animator, "params", params, "speed", speed), "Playback")
+				BUKI_PROP_NESTED_FLOAT_GROUPED(BUKI_FIELD_NESTED(Animator, "params", params, "speed", speed), "Playback"),
+				BUKI_PROP_VECTOR2_GROUPED("size", Animator, m_Size, "Rendering"),
 			};
 
 			return properties;
 		}
 
 	private:
+		bool LoadAsset();
+		Vector2 m_Size{ 1.0f, 1.0f };
 		AnimationAsset m_Asset;
 		SpriteAnimator m_Player;
 		AnimationStateMachine m_StateMachine;

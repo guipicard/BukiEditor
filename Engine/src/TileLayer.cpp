@@ -20,13 +20,18 @@ namespace buki
 
         const auto& t = m_Entity->Tm();
         const Vector2 entityPosition = t.GetPosition();
+        const Vector2 scale = t.GetScale();
+        const Vector2 absScale = scale.GetAbs();
         const float rotation = t.GetRotation().GetRadians();
+        const bool mirrorX = scale.x < 0.0f;
+        const bool mirrorY = scale.y < 0.0f;
 
         for (const TileDrawData& tile : m_Tiles)
         {
-
-            const Vector2 drawPos = entityPosition + m_LayerOffset + tile.localPosition;
-            const Vector2 drawSize = (tile.size.x > 0.0f && tile.size.y > 0.0f) ? tile.size : m_DefaultTileSize;
+            const Vector2 local = m_LayerOffset + tile.localPosition;
+            const Vector2 drawPos = entityPosition + Vector2{ local.x * scale.x, local.y * scale.y };
+            const Vector2 baseSize = (tile.size.x > 0.0f && tile.size.y > 0.0f) ? tile.size : m_DefaultTileSize;
+            const Vector2 drawSize{ baseSize.x * absScale.x, baseSize.y * absScale.y };
             const Color finalColor = MultiplyColor(m_LayerTint, tile.color);
 
             Graphics().DrawSprite(
@@ -37,20 +42,37 @@ namespace buki
                 drawSize.y,
                 tile.sourceRectPixels,
                 rotation,
-                tile.flipX,
-                tile.flipY,
+                tile.flipX != mirrorX,
+                tile.flipY != mirrorY,
                 finalColor
             );
         }
     }
 
-    void TileLayer::Set()
+    void TileLayer::Initialize()
+    {
+        ReloadAtlas();
+    }
+
+    void TileLayer::Refresh()
+    {
+        ReloadAtlas();
+    }
+
+    void TileLayer::ReloadAtlas()
     {
         m_Atlas = nullptr;
 
         if (!m_AtlasPath.empty())
         {
             m_Atlas = Textures().Load(m_AtlasPath);
+        }
+
+        // Tiles carry the atlas path for the editor's tile previews.
+        // Component::Deserialize sets it from the atlas the same way.
+        for (TileDrawData& tile : m_Tiles)
+        {
+            tile.texturePath = m_AtlasPath;
         }
     }
 

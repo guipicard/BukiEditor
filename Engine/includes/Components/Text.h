@@ -17,7 +17,8 @@ namespace buki
         ~Text() override = default;
 
         void Draw(float alpha) override;
-        void Set() override;
+        void Initialize() override;
+        void Refresh() override;
 
         void SetText(const std::string& text) { m_Text = text; }
         const std::string& GetText() const { return m_Text; }
@@ -29,12 +30,36 @@ namespace buki
         bool* GetCenterXRef() { return &m_CenterX; }
         bool* GetCenterYRef() { return &m_CenterY; }
 		int GetFontSize() const { return m_FontSize; }
-		int* GetFontSizeRef() { return &m_FontSize; }
 		Vector2 GetPositionOffset() const { return m_PositionOffset; }
 		Vector2* GetPositionOffsetRef() { return &m_PositionOffset; }
-		std::string GetFontPath() const { return m_FontPath; }
-        void SetFontPath(const std::string& path) { m_FontPath = path; }
-        void SetFontSize(int size) { m_FontSize = size; }
+		
+        const std::string& GetFontPath() const { return m_FontPath; }
+
+        void ReloadFont();
+        void SetFontPath(const std::string& path)
+        {
+            if (m_FontPath == path)
+            {
+                return;
+            }
+
+            m_FontPath = path;
+            MarkDirty();
+        }
+
+        void SetFontSize(int size)
+        {
+            if (m_FontSize == size)
+            {
+                return;
+            }
+
+            m_FontSize = size;
+            MarkDirty();
+        }
+
+        int* GetFontSizeRef() { MarkDirty(); return &m_FontSize; }
+
         void SetCentering(bool x, bool y) { m_CenterX = x; m_CenterY = y; }
 		void SetColor(const Color& color) { m_Color = color; }
 		void SetPositionOffset(const Vector2& offset) { m_PositionOffset = offset; }

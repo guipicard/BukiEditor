@@ -32,7 +32,10 @@ namespace buki
 
 		void Draw(float alpha) override;
 
-		virtual void Set() override;
+		void Initialize() override;
+		void Refresh() override;
+
+		void ReloadAtlas();
 
 		void ClearTiles();
 		void AddTile(const TileDrawData& tile);
@@ -76,8 +79,18 @@ namespace buki
 
 		Texture2D* GetTexture() const { return m_Atlas; }
 
-		const std::string GetTexturePath() { return m_AtlasPath; }
-		void SetTexturePath(const std::string& path) { m_AtlasPath = path; }
+		const std::string& GetTexturePath() const { return m_AtlasPath; }
+
+		void SetTexturePath(const std::string& path)
+		{
+			if (m_AtlasPath == path)
+			{
+				return;
+			}
+
+			m_AtlasPath = path;
+			MarkDirty();
+		}
 
 	public:
 		const std::vector<PropertyInfo>& GetProperties() const override

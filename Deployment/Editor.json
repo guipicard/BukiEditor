@@ -135,8 +135,8 @@
         "displayMode": 0,
         "path": "../Deployment/Scenes/Ag_Lvl_1.scene",
         "position": {
-            "x": -2.251166582107544,
-            "y": 2.350234270095825
+            "x": -5.655986785888672,
+            "y": -0.5757895708084106
         },
         "type": ".scene",
         "viewportHeight": 676.0,
@@ -219,13 +219,13 @@
         "displayMode": 0,
         "path": "../Deployment/Scenes/Shapes.scene",
         "position": {
-            "x": -2.526444673538208,
-            "y": 1.1657369136810303
+            "x": -10.236626625061035,
+            "y": 7.100532531738281
         },
         "type": ".scene",
         "viewportHeight": 676.0,
         "viewportWidth": 1060.0,
-        "zoom": 0.42025959491729736
+        "zoom": 0.9720859527587891
     },
     "../Deployment/Scenes/Test.scene": {
         "displayMode": 1,

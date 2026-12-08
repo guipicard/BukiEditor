@@ -40,6 +40,12 @@ namespace buki
         Vector2 GetVelocity() const;
         void SetForce(Vector2 _force);
 
+        void SetVelocity(const Vector2& velocity);
+        void SetAngularVelocity(float velocity);
+        float GetAngularVelocity() const;
+        void SetAwake(bool awake);
+        bool IsAwake() const;
+
         RigidBodyDef def = DefaultRigidBodyDef();
 
         const std::vector<PropertyInfo>& GetProperties() const override

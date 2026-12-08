@@ -27,13 +27,9 @@ void buki::ShapesController::Start()
 	}
 }
 
-void buki::ShapesController::Destroy()
-{
-}
+void buki::ShapesController::Destroy() {}
 
-void buki::ShapesController::FixedUpdate(const float dt)
-{
-}
+void buki::ShapesController::FixedUpdate(const float dt){}
 
 void buki::ShapesController::Update(const float dt)
 {
@@ -82,8 +78,6 @@ void buki::ShapesController::Update(const float dt)
 			}
 			else
 			{
-				// This instance has already been added to the world.
-				// Queue removal rather than leaving it uninitialized.
 				World().Remove(e);
 			}
 		}
@@ -103,8 +97,8 @@ void buki::ShapesController::Update(const float dt)
 
 			if (s != nullptr)
 			{
-				s->def.fillDraw = boxFillDraw;
-				s->def.shapeDraw = boxShapeDraw;
+				s->def.fillDraw = polygonFillDraw;
+				s->def.shapeDraw = polygonShapeDraw;
 				s->def.radius = r;
 				s->def.segments = polygonSides;
 
@@ -116,8 +110,6 @@ void buki::ShapesController::Update(const float dt)
 			}
 			else
 			{
-				// This instance has already been added to the world.
-				// Queue removal rather than leaving it uninitialized.
 				World().Remove(e);
 			}
 		}
@@ -148,8 +140,6 @@ void buki::ShapesController::Update(const float dt)
 			}
 			else
 			{
-				// This instance has already been added to the world.
-				// Queue removal rather than leaving it uninitialized.
 				World().Remove(e);
 			}
 		}
@@ -176,7 +166,7 @@ void buki::ShapesController::DrawBoxFill()
 {
 	buki::ShapesController* controller = buki::Engine::Get().World().FindEntityByName("controller")->GetComponent<buki::ShapesController>();
 	controller->SetDrawBoxFill(true);
-	controller->SetDrawBoxShape(true);
+	controller->SetDrawBoxShape(false);
 
 	for (auto e : buki::Engine::Get().World().GetEntitiesInWorld())
 	{

@@ -71,8 +71,28 @@ void buki::Entity::RefreshDirtyComponents()
 
 		if (m_Physics)
 		{
+			RigidBody* rigidBody = GetComponent<RigidBody>();
+
+			Vector2 velocity{ 0.0f, 0.0f };
+			float angularVelocity = 0.0f;
+			bool awake = true;
+
+			if (rigidBody != nullptr)
+			{
+				velocity = rigidBody->GetVelocity();
+				angularVelocity = rigidBody->GetAngularVelocity();
+				awake = rigidBody->IsAwake();
+			}
+
 			DeactivatePhysics();
 			ActivatePhysics();
+
+			if (rigidBody != nullptr)
+			{
+				rigidBody->SetVelocity(velocity);
+				rigidBody->SetAngularVelocity(angularVelocity);
+				rigidBody->SetAwake(awake);
+			}
 		}
 	}
 }

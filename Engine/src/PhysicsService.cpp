@@ -221,6 +221,54 @@ buki::Vector2 buki::PhysicsService::GetVelocity(Entity* _entity)
 	return { b2Id.x, b2Id.y };
 }
 
+void buki::PhysicsService::SetVelocity(Entity* entity, const Vector2& velocity, bool wake)
+{
+	RigidBody* rigidBody = entity != nullptr ? entity->GetComponent<RigidBody>() : nullptr;
+
+	if (rigidBody == nullptr)
+	{
+		return;
+	}
+
+	const b2BodyId bodyId = Getb2BodyId(rigidBody->GetBodyId());
+	b2Body_SetLinearVelocity(bodyId, b2Vec2{ velocity.x, velocity.y });
+
+	if (wake)
+	{
+		b2Body_SetAwake(bodyId, true);
+	}
+}
+
+float buki::PhysicsService::GetAngularVelocity(Entity* entity) const
+{
+	RigidBody* rigidBody = entity != nullptr ? entity->GetComponent<RigidBody>() : nullptr;
+
+	if (rigidBody == nullptr)
+	{
+		return 0.0f;
+	}
+
+	return b2Body_GetAngularVelocity(Getb2BodyId(rigidBody->GetBodyId()));
+}
+
+void buki::PhysicsService::SetAngularVelocity(Entity* entity, float velocity, bool wake)
+{
+	RigidBody* rigidBody = entity != nullptr ? entity->GetComponent<RigidBody>() : nullptr;
+
+	if (rigidBody == nullptr)
+	{
+		return;
+	}
+
+	const b2BodyId bodyId = Getb2BodyId(rigidBody->GetBodyId());
+	b2Body_SetAngularVelocity(bodyId, velocity);
+
+	if (wake)
+	{
+		b2Body_SetAwake(bodyId, true);
+	}
+}
+
 void buki::PhysicsService::Listen(Entity* _entity)
 {
 	BodyId bId = _entity->GetComponent<RigidBody>()->GetBodyId();

@@ -14,15 +14,67 @@ namespace buki
 		m_StateMachine.SetAsset(&m_Asset);
 		m_StateMachine.SetPlayer(&m_Player);
 
-		if (!params.animationPath.empty())
-		{
-			m_Asset.LoadFromFile(params.animationPath);
-		}
+		LoadAsset();
 
 		if (params.playOnStart)
 		{
 			m_StateMachine.Start();
 		}
+	}
+
+	void Animator::Initialize()
+	{
+		if (LoadAsset())
+		{
+			m_StateMachine.Start();
+		}
+	}
+
+	void Animator::Refresh()
+	{
+		if (LoadAsset())
+		{
+			m_StateMachine.Start();
+		}
+	}
+
+	bool Animator::LoadAsset()
+	{
+		if (params.animationPath.empty() || m_LoadedAnimationPath == params.animationPath)
+		{
+			return false;
+		}
+
+		if (!m_Asset.LoadFromFile(params.animationPath))
+		{
+			return false;
+		}
+
+		m_LoadedAnimationPath = params.animationPath;
+		m_StateMachine.SetAsset(&m_Asset);
+		m_StateMachine.SetPlayer(&m_Player);
+		return true;
+	}
+
+	void Animator::SetAnimationPath(const std::string& path)
+	{
+		if (params.animationPath == path)
+		{
+			return;
+		}
+
+		params.animationPath = path;
+		MarkDirty();
+	}
+
+	void Animator::Draw(float alpha)
+	{
+		const Transform& transform = m_Entity->Tm();
+		const Vector2 position = transform.GetPosition();
+		const Vector2 scale = transform.GetScale().GetAbs();
+
+		const RectF destRect{ position.x, position.y, m_Size.x * scale.x, m_Size.y * scale.y };
+		m_Player.Draw(alpha, destRect);
 	}
 
 	void Animator::Destroy()
@@ -85,14 +137,6 @@ namespace buki
 		m_Player.Update(dt * params.speed);
 	}
 
-	void Animator::Draw(float alpha)
-	{
-		Vector2 pos = m_Entity->Tm().GetPosition();
-		Vector2 size = m_Entity->Tm().GetSize();
-		RectF destRect = RectF{ pos.x,pos.y, size.x,size.y };
-		m_Player.Draw(alpha, destRect);
-	}
-
 	const SpriteFrame* Animator::GetCurrentFrame()
 	{
 		return m_Player.GetCurrentFrame();
@@ -101,23 +145,5 @@ namespace buki
 	bool Animator::IsPlaying() const
 	{
 		return m_Player.IsPlaying();
-	}
-
-	void Animator::Set()
-	{
-		if (params.animationPath.empty())
-			return;
-
-		if (m_LoadedAnimationPath == params.animationPath)
-			return;
-
-		if (m_Asset.LoadFromFile(params.animationPath))
-		{
-			m_LoadedAnimationPath = params.animationPath;
-
-			m_StateMachine.SetAsset(&m_Asset);
-			m_StateMachine.SetPlayer(&m_Player);
-			m_StateMachine.Start();
-		}
 	}
 }

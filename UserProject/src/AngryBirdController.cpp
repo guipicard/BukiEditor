@@ -116,12 +116,9 @@ void buki::AngryBirdController::Update(const float dt)
 		Vector2 scale = m_Entity->Tm().GetScale();
 		scale.x += timeInAir / 1000;
 		scale.y += timeInAir / 1000;
-		//circle->def.density += scale.x;
-		//circle->MarkDirty();
-		m_Entity->SetScale(scale);
+		circle->def.density += scale.x;
+		//m_Entity->SetScale(scale);
 	}
-
-
 }
 
 void buki::AngryBirdController::OnCollisionEnter(Entity* other)

@@ -64,22 +64,67 @@ namespace buki
         void Draw(float alpha) override;
         void Destroy() override;
 
-        void Set() override;
+        void Initialize() override;
+        void Refresh() override;
 
-        void SetText(const std::string& text) { m_Text = text; }
+        void SetText(const std::string& text)
+        {
+            if (m_Text == text)
+            {
+                return;
+            }
+
+            m_Text = text;
+            MarkDirty();
+        }
         const std::string& GetText() const { return m_Text; }
 
-        void SetFontPath(const std::string& path) { m_FontPath = path; }
+        void SetFontPath(const std::string& path)
+        {
+            if (m_FontPath == path)
+            {
+                return;
+            }
+
+            m_FontPath = path;
+            MarkDirty();
+        }
         const std::string& GetFontPath() const { return m_FontPath; }
 
-        void SetFontSize(int size) { m_FontSize = size; }
+        void SetFontSize(int size)
+        {
+            if (m_FontSize == size)
+            {
+                return;
+            }
+
+            m_FontSize = size;
+            MarkDirty();
+        }
         int GetFontSize() const { return m_FontSize; }
 
-        void SetBackgroundImage(const std::string& path) { m_BackgroundImagePath = path; }
+        void SetBackgroundImage(const std::string& path)
+        {
+            if (m_BackgroundImagePath == path)
+            {
+                return;
+            }
+
+            m_BackgroundImagePath = path;
+            MarkDirty();
+        }
         const std::string& GetBackgroundImage() const { return m_BackgroundImagePath; }
 
-        void SetStyle(const ButtonStyle& style) { m_Style = style; }
-        ButtonStyle& Style() { return m_Style; }
+        void SetStyle(const ButtonStyle& style)
+        {
+            m_Style = style;
+            MarkDirty();
+        }
+        ButtonStyle& Style()
+        {
+            MarkDirty();
+            return m_Style;
+        }
         const ButtonStyle& Style() const { return m_Style; }
 
         Vector2 GetPosition() const;
@@ -96,7 +141,6 @@ namespace buki
         StaticFunctionBinding& GetOnClickBinding() { return m_OnClickBinding; }
         const StaticFunctionBinding& GetOnClickBinding() const { return m_OnClickBinding; }
 
-        ButtonStyle m_Style{};
         
         const std::vector<PropertyInfo>& GetProperties() const
         {
@@ -105,6 +149,7 @@ namespace buki
                 BUKI_PROP_STRING_GROUPED("text", Button, m_Text, "Text"),
                 BUKI_PROP_FONT_GROUPED("fontPath", Button, m_FontPath, "Text"),
                 BUKI_PROP_INT_GROUPED("fontSize", Button, m_FontSize, "Text"),
+                BUKI_PROP_VECTOR2_GROUPED("size", Button, m_Size, "Layout"),
 
                 BUKI_PROP_IMAGE_GROUPED("backgroundImagePath", Button, m_BackgroundImagePath, "Background"),
 
@@ -141,8 +186,10 @@ namespace buki
         std::string m_Text = "Button";
         std::string m_FontPath = "./fonts/Kenney/Kenney Blocks.ttf";
         std::string m_BackgroundImagePath;
-
         int m_FontSize = 24;
+
+        ButtonStyle m_Style{};
+        Vector2 m_Size{ 1.0f, 1.0f };
 
         Font2D* m_Font = nullptr;
         Texture2D* m_BackgroundTexture = nullptr;
@@ -155,3 +202,4 @@ namespace buki
         std::function<void()> m_OnClick;
     };
 }
+

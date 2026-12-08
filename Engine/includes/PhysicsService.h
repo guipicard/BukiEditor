@@ -107,7 +107,12 @@ namespace buki
 		bool IsBodyValid(BodyId id) const;
 		void SetForce(Entity* _entity, Vector2 _force, bool _wake);
 		float GetMass(BodyId _id);
+
 		Vector2 GetVelocity(Entity* _entity);
+		void SetVelocity(Entity* entity, const Vector2& velocity, bool wake = true);
+		float GetAngularVelocity(Entity* entity) const;
+		void SetAngularVelocity(Entity* entity, float velocity, bool wake = true);
+
 		void Listen(Entity* _entity);
 		void* GetUserData(BodyId b);
 		bool CastRayClosest(Vector2 origin, Vector2 direction, float maxDistance, std::vector<Entity*>& hitEntities);

@@ -32,14 +32,26 @@ namespace buki
 
     }
 
-    void Text::Set()
+    void Text::ReloadFont()
     {
         m_Font = nullptr;
+
         if (!m_FontPath.empty() && m_FontSize > 0)
         {
             m_Font = Fonts().Load(m_FontPath, m_FontSize);
         }
     }
+
+    void Text::Initialize()
+    {
+        ReloadFont();
+    }
+
+    void Text::Refresh()
+    {
+        ReloadFont();
+    }
+
 
     Vector2 buki::Text::GetSize() const
     {

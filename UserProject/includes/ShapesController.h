@@ -42,22 +42,10 @@ namespace buki
 				BUKI_PROP_PREFAB(ShapesController, boxRef),
 				BUKI_PROP_PREFAB(ShapesController, circleRef),
 				BUKI_PROP_PREFAB(ShapesController, polygonRef),
-				BUKI_PROP_INT(ShapesController, polygonSides),
 
 			};
 			return properties;
 		}
-		bool circleFillDraw = true;
-		bool circleShapeDraw = true;
-		bool boxFillDraw = true;
-		bool boxShapeDraw = true;
-		bool polygonFillDraw = true;
-		bool polygonShapeDraw = true;
-		int polygonSides = 3;
-
-		PrefabAssetInstance boxRef;
-		PrefabAssetInstance circleRef;
-		PrefabAssetInstance polygonRef;
 	public:
 		inline void SetDrawCircleFill(const bool state) { circleFillDraw = state; }
 		inline void SetDrawCircleShape(const bool state) { circleShapeDraw = state; }
@@ -67,12 +55,6 @@ namespace buki
 
 		inline void SetDrawPolygonFill(const bool state) { polygonFillDraw = state; }
 		inline void SetDrawPolygonShape(const bool state) { polygonShapeDraw = state; }
-	private:
-		Vector2 firstMousePos = { 0.0f,0.0f };
-
-		std::vector<Button*> buttonsInScene;
-		bool UIHovered = false;
-	
 	public:
 		static void DrawBoxFill();
 		static void DrawBoxShape();
@@ -85,6 +67,26 @@ namespace buki
 		static void DrawPolygonFill();
 		static void DrawPolygonShape();
 		static void DrawPolygonBoth();
+
+
+	private:
+		//void CreateShape(const bool fill, const bool draw);
+
+		Vector2 firstMousePos = { 0.0f,0.0f };
+
+		std::vector<Button*> buttonsInScene;
+		bool UIHovered = false;
+	
+		bool circleFillDraw = true;
+		bool circleShapeDraw = true;
+		bool boxFillDraw = true;
+		bool boxShapeDraw = true;
+		bool polygonFillDraw = true;
+		bool polygonShapeDraw = true;
+
+		PrefabAssetInstance boxRef;
+		PrefabAssetInstance circleRef;
+		PrefabAssetInstance polygonRef;
 	};
 }
 

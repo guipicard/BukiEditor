@@ -17,6 +17,10 @@
                         "functionName": "DrawBoxBoth",
                         "scriptTypeName": "ShapesController"
                     },
+                    "size": {
+                        "x": 1.9600000381469727,
+                        "y": 0.7200000286102295
+                    },
                     "style": {
                         "backgroundColor": {
                             "a": 1.0,
@@ -81,9 +85,9 @@
                 "y": 9.800000190734863
             },
             "rotation": 0.0,
-            "size": {
-                "x": 1.9600000381469727,
-                "y": 0.7200000286102295
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
@@ -96,6 +100,10 @@
                     "onClick": {
                         "functionName": "DrawBoxShape",
                         "scriptTypeName": "ShapesController"
+                    },
+                    "size": {
+                        "x": 2.0399999618530273,
+                        "y": 0.7200000286102295
                     },
                     "style": {
                         "backgroundColor": {
@@ -161,9 +169,9 @@
                 "y": 9.800000190734863
             },
             "rotation": 0.0,
-            "size": {
-                "x": 2.0399999618530273,
-                "y": 0.7200000286102295
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
@@ -176,6 +184,10 @@
                     "onClick": {
                         "functionName": "DrawBoxFill",
                         "scriptTypeName": "ShapesController"
+                    },
+                    "size": {
+                        "x": 1.6799999475479126,
+                        "y": 0.7200000286102295
                     },
                     "style": {
                         "backgroundColor": {
@@ -241,9 +253,9 @@
                 "y": 9.800000190734863
             },
             "rotation": 0.0,
-            "size": {
-                "x": 1.6799999475479126,
-                "y": 0.7200000286102295
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
@@ -263,7 +275,7 @@
                 "y": 0.0
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -278,6 +290,10 @@
                     "onClick": {
                         "functionName": "DrawCircleBoth",
                         "scriptTypeName": "ShapesController"
+                    },
+                    "size": {
+                        "x": 2.2799999713897705,
+                        "y": 0.7200000286102295
                     },
                     "style": {
                         "backgroundColor": {
@@ -343,9 +359,9 @@
                 "y": 6.800000190734863
             },
             "rotation": 0.0,
-            "size": {
-                "x": 2.2799999713897705,
-                "y": 0.7200000286102295
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
@@ -358,6 +374,10 @@
                     "onClick": {
                         "functionName": "DrawCircleShape",
                         "scriptTypeName": "ShapesController"
+                    },
+                    "size": {
+                        "x": 2.3600001335144043,
+                        "y": 0.7200000286102295
                     },
                     "style": {
                         "backgroundColor": {
@@ -423,9 +443,9 @@
                 "y": 6.800000190734863
             },
             "rotation": 0.0,
-            "size": {
-                "x": 2.3600001335144043,
-                "y": 0.7200000286102295
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
@@ -438,6 +458,10 @@
                     "onClick": {
                         "functionName": "DrawCircleFill",
                         "scriptTypeName": "ShapesController"
+                    },
+                    "size": {
+                        "x": 2.0,
+                        "y": 0.7200000286102295
                     },
                     "style": {
                         "backgroundColor": {
@@ -503,9 +527,9 @@
                 "y": 6.800000190734863
             },
             "rotation": 0.0,
-            "size": {
-                "x": 2.0,
-                "y": 0.7200000286102295
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
@@ -564,7 +588,7 @@
                 "y": -10.300000190734863
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -579,6 +603,10 @@
                     "onClick": {
                         "functionName": "DrawPolygonBoth",
                         "scriptTypeName": "ShapesController"
+                    },
+                    "size": {
+                        "x": 2.640000104904175,
+                        "y": 0.7200000286102295
                     },
                     "style": {
                         "backgroundColor": {
@@ -644,9 +672,9 @@
                 "y": 3.200000047683716
             },
             "rotation": 0.0,
-            "size": {
-                "x": 2.640000104904175,
-                "y": 0.7200000286102295
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
@@ -659,6 +687,10 @@
                     "onClick": {
                         "functionName": "DrawPolygonShape",
                         "scriptTypeName": "ShapesController"
+                    },
+                    "size": {
+                        "x": 2.7200000286102295,
+                        "y": 0.7200000286102295
                     },
                     "style": {
                         "backgroundColor": {
@@ -724,9 +756,9 @@
                 "y": 3.200000047683716
             },
             "rotation": 0.0,
-            "size": {
-                "x": 2.7200000286102295,
-                "y": 0.7200000286102295
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
@@ -739,6 +771,10 @@
                     "onClick": {
                         "functionName": "DrawPolygonFill",
                         "scriptTypeName": "ShapesController"
+                    },
+                    "size": {
+                        "x": 2.3600001335144043,
+                        "y": 0.7200000286102295
                     },
                     "style": {
                         "backgroundColor": {
@@ -804,9 +840,9 @@
                 "y": 3.200000047683716
             },
             "rotation": 0.0,
-            "size": {
-                "x": 2.3600001335144043,
-                "y": 0.7200000286102295
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
@@ -814,15 +850,14 @@
             "components": {
                 "ShapesController": {
                     "boxFillDraw": true,
-                    "boxRef": "\\prefabs\\rectentity.prefab",
+                    "boxRef": "../Deployment/Prefabs/RectEntity.prefab",
                     "boxShapeDraw": true,
                     "circleFillDraw": true,
-                    "circleRef": "\\prefabs\\circleentity.prefab",
+                    "circleRef": "../Deployment/Prefabs/CircleEntity.prefab",
                     "circleShapeDraw": true,
                     "polygonFillDraw": true,
-                    "polygonRef": "\\prefabs\\polygonentity.prefab",
-                    "polygonShapeDraw": true,
-                    "polygonSides": 3
+                    "polygonRef": "../Deployment/Prefabs/PolygonEntity.prefab",
+                    "polygonShapeDraw": true
                 }
             },
             "enable": true,
@@ -833,7 +868,7 @@
                 "y": 0.0
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },

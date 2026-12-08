@@ -28,7 +28,14 @@ namespace buki
 		m_PressedInside = false;
 	}
 
-	void Button::Set()
+	void Button::Initialize()
+	{
+		RefreshResources();
+		RefreshLayout();
+		ResolveOnClickBinding();
+	}
+
+	void Button::Refresh()
 	{
 		RefreshResources();
 		RefreshLayout();
@@ -61,25 +68,6 @@ namespace buki
 		return Graphics().MeasureText(*m_Font, m_Text);
 	}
 
-	void Button::RefreshLayout()
-	{
-		if (m_Entity == nullptr)
-		{
-			return;
-		}
-
-		if (m_Style.fitToText)
-		{
-			const Vector2 textSize = GetTextSize();
-			const Vector2 finalSize =
-			{
-				textSize.x + m_Style.padding.x * 2.0f,
-				textSize.y + m_Style.padding.y * 2.0f
-			};
-
-			m_Entity->Tm().SetSize(finalSize);
-		}
-	}
 
 	void Button::ResolveOnClickBinding()
 	{
@@ -111,16 +99,6 @@ namespace buki
 		}
 
 		return m_Entity->Tm().GetPosition();
-	}
-
-	Vector2 Button::GetSize() const
-	{
-		if (m_Entity == nullptr)
-		{
-			return Vector2{};
-		}
-
-		return m_Entity->Tm().GetSize();
 	}
 
 	RectF Button::GetBounds() const
@@ -176,6 +154,33 @@ namespace buki
 		}
 	}
 
+	void Button::RefreshLayout()
+	{
+		if (m_Entity == nullptr || !m_Style.fitToText)
+		{
+			return;
+		}
+
+		const Vector2 textSize = GetTextSize();
+
+		m_Size =
+		{
+			textSize.x + m_Style.padding.x * 2.0f,
+			textSize.y + m_Style.padding.y * 2.0f
+		};
+	}
+
+	Vector2 Button::GetSize() const
+	{
+		if (m_Entity == nullptr)
+		{
+			return Vector2{};
+		}
+
+		const Vector2 scale = m_Entity->Tm().GetScale().GetAbs();
+		return Vector2{ m_Size.x * scale.x, m_Size.y * scale.y };
+	}
+
 	void Button::Draw(float alpha)
 	{
 		(void)alpha;
@@ -187,7 +192,8 @@ namespace buki
 
 		const auto& t = m_Entity->Tm();
 		const Vector2 pos = t.GetPosition();
-		const Vector2 size = t.GetSize();
+		const Vector2 scale = t.GetScale();
+		const Vector2 size = GetSize();
 
 		const Color bgColor = m_Hovered ? m_Style.backgroundHoverColor : m_Style.backgroundColor;
 		const Color textColor = m_Hovered ? m_Style.textHoverColor : m_Style.textColor;
@@ -197,7 +203,7 @@ namespace buki
 		{
 			if (m_BackgroundTexture != nullptr)
 			{
-				RectF source =
+				const RectF source
 				{
 					0.0f,
 					0.0f,
@@ -225,7 +231,11 @@ namespace buki
 
 		if (m_Font != nullptr && m_Font->IsValid())
 		{
-			const Vector2 textPos = pos + m_Style.textOffset;
+			const Vector2 textPos
+			{
+				pos.x + m_Style.textOffset.x * scale.x,
+				pos.y + m_Style.textOffset.y * scale.y
+			};
 
 			Graphics().DrawTextToCamera(
 				*m_Font,
