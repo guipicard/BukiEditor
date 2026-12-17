@@ -41,8 +41,14 @@ if not exist "%ROOT%%SOLUTION%" (
     exit /b 1
 )
 
+echo reload VS project by selecting the window
+pause
+
+echo Refreshing open Visual Studio tabs...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT%refresh-vs-tabs.ps1" -SolutionName "BukiSolution.sln"
+
 echo Generation complete.
 call "%~dp0make-shortcut-Solution.bat"
-pause
+
 
 exit /b %errorlevel%

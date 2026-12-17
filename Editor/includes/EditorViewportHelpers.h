@@ -11,12 +11,12 @@
 
 namespace buki
 {
-    static void ResetFreeCameraZoom(EditorState& state)
+    inline void ResetFreeCameraZoom(EditorState& state)
     {
         state.scenePreviewSession.cameraSettings.zoom = 1.0f;
     }
 
-    static void FocusFreeCameraOnEntity(EditorState& state, Entity* entity)
+    inline void FocusFreeCameraOnEntity(EditorState& state, Entity* entity)
     {
         if (entity == nullptr)
         {
@@ -30,7 +30,7 @@ namespace buki
         settings.position.y = position.y;
     }
 
-    static void SetSceneCameraFromFreeCamera(EditorState& state)
+    inline void SetSceneCameraFromFreeCamera(EditorState& state)
     {
         Camera2D* camera = Engine::Get().GetActiveCameraPtr();
 
@@ -46,7 +46,7 @@ namespace buki
     }
 
 
-    static void DrawViewportTexture(
+    inline void DrawViewportTexture(
         unsigned int texture,
         int framebufferWidth,
         int framebufferHeight,
@@ -173,7 +173,7 @@ namespace buki
         }
     }
 
-	static void DrawPrefabSessionTexture(PrefabPreviewSession& session)
+    inline void DrawPrefabSessionTexture(PrefabPreviewSession& session)
 	{
 		DrawViewportTexture(
 			session.colorTexture,

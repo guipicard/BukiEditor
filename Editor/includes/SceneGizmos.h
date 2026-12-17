@@ -44,6 +44,7 @@ namespace buki
         void HandleShortcuts();
         void Update(EditorState& state, bool hovered);
 
+
     private:
         enum class Handle
         {
@@ -87,5 +88,35 @@ namespace buki
         Vector2 m_DragStartMouse;
         Vector2 m_Pivot;
         float m_WorldPerPixel = 1.0f;
+
+        // MARQUEE SELECTION
+        enum class MarqueeMode
+        {
+            Replace,
+            Add,
+            Toggle
+        };
+
+        void UpdateMarquee(
+            EditorState& state,
+            SceneViewMapper& view,
+            const std::vector<Entity*>& allEntities,
+            bool hovered,
+            bool canStart);
+
+        static Entity* FindEntityAt(
+            SceneViewMapper& view,
+            const std::vector<Entity*>& allEntities,
+            const ImVec2& mouse);
+
+        bool m_MarqueePending = false;
+        bool m_MarqueeDragging = false;
+
+        ImVec2 m_MarqueeStart{};
+        ImVec2 m_MarqueeEnd{};
+
+        MarqueeMode m_MarqueeMode = MarqueeMode::Replace;
+        std::vector<Entity*> m_MarqueeInitialSelection;
+        Entity* m_MarqueeInitialActive = nullptr;
     };
 }

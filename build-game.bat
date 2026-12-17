@@ -1,6 +1,9 @@
 @echo off
 setlocal EnableExtensions
 
+set INTERACTIVE=1
+if /i "%~1"=="--no-pause" set INTERACTIVE=0
+
 set ROOT=%~dp0
 cd /d "%ROOT%"
 
@@ -23,13 +26,13 @@ echo ========================================
 echo find solution
 if not exist "%ROOT%%SOLUTION%" (
     echo ERROR: Solution not found at "%ROOT%%SOLUTION%"
-    pause
+    if "%INTERACTIVE%"=="1" pause
     exit /b 1
 )
 echo find vswhere
 if not exist "%VSWHERE%" (
     echo ERROR: vswhere not found at "%VSWHERE%"
-    pause
+    if "%INTERACTIVE%"=="1" pause
     exit /b 1
 )
 
@@ -40,19 +43,19 @@ for /f "usebackq delims=" %%i in (`"%VSWHERE%" -latest -requires Microsoft.Compo
 echo is msbuild defined
 if not defined MSBUILD (
     echo ERROR: Could not find MSBuild with vswhere.
-    pause
+    if "%INTERACTIVE%"=="1" pause
     exit /b 1
 )
 
 echo MSBUILD = "%MSBUILD%"
 echo Building %TARGET_NAME%...
 
-"%MSBUILD%" "%ROOT%%SOLUTION%" /t:%TARGET_NAME% /p:Configuration=%CONFIG%;Platform=%PLATFORM% /v:m
+"%MSBUILD%" "%ROOT%%SOLUTION%" /t:%TARGET_NAME% /p:Configuration=%CONFIG%;Platform=%PLATFORM% /v:m /nr:false /nologo
 
 echo setting msbuild
 if errorlevel 1 (
     echo ERROR: Build failed for %TARGET_NAME%.
-    pause
+    if "%INTERACTIVE%"=="1" pause
     exit /b 1
 )
 
@@ -69,7 +72,7 @@ if exist "%ROOT%%BUILD_DIR%\%TARGET_EXE%" (
 
 echo Game build complete.
 
-call "%~dp0make-shortcut-Game.bat"
+if "%INTERACTIVE%"=="1" call "%~dp0make-shortcut-Game.bat"
 echo Editor shortcut complete.
-pause
+if "%INTERACTIVE%"=="1" pause
 exit /b %errorlevel%

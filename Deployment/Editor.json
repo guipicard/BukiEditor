@@ -135,25 +135,25 @@
         "displayMode": 0,
         "path": "../Deployment/Scenes/Ag_Lvl_1.scene",
         "position": {
-            "x": 0.8790163993835449,
-            "y": 0.9966143369674683
+            "x": 2.7116966247558594,
+            "y": -0.7220721244812012
         },
         "type": ".scene",
         "viewportHeight": 676.0,
         "viewportWidth": 1060.0,
-        "zoom": 0.43232768774032593
+        "zoom": 0.48329848051071167
     },
     "../Deployment/Scenes/Ag_Lvl_2.scene": {
         "displayMode": 2,
         "path": "../Deployment/Scenes/Ag_Lvl_2.scene",
         "position": {
-            "x": 0.6606879234313965,
-            "y": -1.9542924165725708
+            "x": 1.0400292873382568,
+            "y": -0.05758476257324219
         },
         "type": ".scene",
         "viewportHeight": 676.0,
         "viewportWidth": 1060.0,
-        "zoom": 0.37593719363212585
+        "zoom": 0.4323278069496155
     },
     "../Deployment/Scenes/Ag_Lvl_3.scene": {
         "displayMode": 2,
