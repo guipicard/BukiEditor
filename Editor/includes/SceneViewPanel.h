@@ -3,6 +3,7 @@
 #include "EditorState.h"
 #include "EditorCanvasNavigation.h"
 #include "ImGui.h"
+#include "SceneGizmos.h"
 
 namespace buki
 {
@@ -12,5 +13,6 @@ namespace buki
 		void Render(EditorState& state);
 	private:
 		EditorCanvasNavigation m_CameraNavigation;
+		SceneGizmos m_Gizmos;
 	};
 }

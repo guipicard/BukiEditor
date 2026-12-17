@@ -63,6 +63,8 @@ namespace buki
 
 		inline Entity* GetEntity() { return m_Entity; }
 
+		virtual bool TryGetWorldBounds(OrientedBox& out) const { return false; }
+
 	protected:
 		IInput& Input() const;
 		ILogger& Log() const;

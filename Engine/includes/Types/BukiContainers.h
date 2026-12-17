@@ -250,6 +250,23 @@ namespace buki
 		Vector2 min, max;
 	};
 
+	struct OrientedBox
+	{
+		Vector2 center;
+		Vector2 halfSize;
+		float rotation = 0.0f; // radians, counter-clockwise in world space
+
+		bool Contains(const Vector2& point) const
+		{
+			const float c = cosf(rotation);
+			const float s = sinf(rotation);
+			const Vector2 d = point - center;
+			const float localX = c * d.x + s * d.y;
+			const float localY = -s * d.x + c * d.y;
+			return fabsf(localX) <= halfSize.x && fabsf(localY) <= halfSize.y;
+		}
+	};
+
 	struct Mat22
 	{
 		Vector2 cx, cy;

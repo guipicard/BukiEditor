@@ -66,6 +66,8 @@ namespace buki
 
         [[nodiscard]] Vector2 GetSize() const;
 
+        bool TryGetWorldBounds(OrientedBox& out) const override;
+
     public:
         const std::vector<PropertyInfo>& GetProperties() const override
         {

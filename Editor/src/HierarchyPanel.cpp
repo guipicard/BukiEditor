@@ -183,8 +183,8 @@ void buki::HierarchyPanel::Render(EditorState& state)
 		if (entity != nullptr)
 		{
 			auto& t = entity->Tm();
-			t.SetPosition({ 0.0f, 0.0f });
-			t.SetSize({ 1.0f, 1.0f });
+			const auto& cameraSettings = state.scenePreviewSession.cameraSettings;
+			t.SetPosition({ cameraSettings.position.x, cameraSettings.position.y });
 			t.SetRotation(0.0f);
 
 			state.selectedPrefabPath.clear();

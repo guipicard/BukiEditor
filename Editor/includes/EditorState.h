@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <algorithm>
 
 #include "BukiContainers.h"
 #include "Engine.h"
@@ -138,6 +139,76 @@ namespace buki
         {
             return m_SceneDirty;
         }
+
+        // ------------------------------------------------------------------
+		// Selection management
+        // ------------------------------------------------------------------
+
+        [[nodiscard]] bool IsSelected(const Entity* entity) const
+        {
+            return std::find(selectedEntities.begin(), selectedEntities.end(), entity) != selectedEntities.end();
+        }
+
+        void ClearSelection()
+        {
+            selectedEntities.clear();
+            selectedEntity = nullptr;
+            activeEntity = nullptr;
+        }
+
+        void SelectOnly(Entity* entity)
+        {
+            selectedPrefabPath.clear();
+            selectedPrefabEntity = nullptr;
+            selectedEntities.clear();
+
+            if (entity != nullptr)
+            {
+                selectedEntities.push_back(entity);
+            }
+
+            activeEntity = entity;
+            selectedEntity = entity;
+        }
+
+        void AddToSelection(Entity* entity)
+        {
+            if (entity == nullptr || IsSelected(entity))
+            {
+                return;
+            }
+
+            selectedPrefabPath.clear();
+            selectedPrefabEntity = nullptr;
+            selectedEntities.push_back(entity);
+            activeEntity = entity;
+            selectedEntity = entity;
+        }
+
+        void RemoveFromSelection(Entity* entity)
+        {
+            selectedEntities.erase(std::remove(selectedEntities.begin(), selectedEntities.end(), entity), selectedEntities.end());
+
+            if (activeEntity == entity)
+            {
+                activeEntity = selectedEntities.empty() ? nullptr : selectedEntities.back();
+            }
+
+            selectedEntity = activeEntity;
+        }
+
+        void ToggleSelection(Entity* entity)
+        {
+            if (IsSelected(entity))
+            {
+                RemoveFromSelection(entity);
+            }
+            else
+            {
+                AddToSelection(entity);
+            }
+        }
+
 
     private:
         bool m_SceneDirty = false;

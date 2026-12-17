@@ -114,6 +114,62 @@ void buki::Entity::SetScale(const Vector2& scale)
 	RequestPhysicsRebuild();
 }
 
+void buki::Entity::SyncPhysicsTransform()
+{
+	if (!m_Physics)
+	{
+		return;
+	}
+
+	RigidBody* rigidBody = GetComponent<RigidBody>();
+
+	if (rigidBody == nullptr)
+	{
+		return;
+	}
+
+	Engine::Get().Physics().SetBodyTransform(rigidBody->GetBodyId(), transform->GetPosition(), transform->GetRotation());
+}
+
+std::vector<buki::OrientedBox> buki::Entity::GetBounds() const
+{
+	std::vector<OrientedBox> boxes;
+
+	for (Component* component : m_Components)
+	{
+		OrientedBox box;
+
+		if (component != nullptr && component->TryGetWorldBounds(box))
+		{
+			boxes.push_back(box);
+		}
+	}
+
+	if (boxes.empty())
+	{
+		OrientedBox fallback;
+		fallback.center = transform->GetPosition();
+		fallback.halfSize = Vector2{ 0.25f, 0.25f };
+		fallback.rotation = transform->GetRotation().GetRadians();
+		boxes.push_back(fallback);
+	}
+
+	return boxes;
+}
+
+bool buki::Entity::ContainsPoint(const Vector2& point) const
+{
+	for (const OrientedBox& box : GetBounds())
+	{
+		if (box.Contains(point))
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void buki::Entity::Start()
 {
 	const std::vector<Component*> components = m_Components;
@@ -151,6 +207,7 @@ bool buki::Entity::AddComponentByTypeName(const std::string& name)
 	}
 
 	RegisterComponent(cmp, &typeid(*cmp)); // no-op if the factory already registered it
+	cmp->Set();
 	return true;
 }
 
@@ -389,6 +446,10 @@ void buki::Entity::Set(EntityInitializationMode mode)
 	};
 
 	const bool previewMode = mode == EntityInitializationMode::Preview;
+	if (previewMode)
+	{
+		m_PhysicsActivationBlocked = true;
+	}
 	PhysicsActivationScope physicsScope(m_PhysicsActivationBlocked, previewMode);
 
 	// Snapshot so a component added during initialization does not change the traversal.

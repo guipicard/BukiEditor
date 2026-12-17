@@ -62,4 +62,17 @@ namespace buki
 
         return Graphics().MeasureText(*m_Font, m_Text);
     }
+
+    bool buki::Text::TryGetWorldBounds(OrientedBox& out) const
+    {
+        const Vector2 size = GetSize();
+
+        if (m_Entity == nullptr || size.x <= 0.0f || size.y <= 0.0f)
+            return false;
+
+        out.center = m_Entity->Tm().GetPosition() + m_PositionOffset;
+        out.halfSize = Vector2{ size.x * 0.5f, size.y * 0.5f };
+        out.rotation = 0.0f;
+        return true;
+    }
 }

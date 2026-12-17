@@ -29,13 +29,11 @@ namespace buki
 		void RenderSingleEntityInspector(Entity* entity, EditorState& state, IWorld& world);
 		void RenderMultiEntityInspector(const std::vector<Entity*>& selected, EditorState& state, IWorld& world);
 
-		std::string RemoveComponent(Component* cmp);
 		bool SaveSelectedEntityAsPrefab(Entity* entity);
 
 		void DrawPrefabPreviewWindows(EditorState& state);
 		bool DrawPrefabEntitySection(Entity* entity);
 		
 		void RenderPrefabInspector(EditorState& state, IWorld& world);
-		//void DestroyPrefabPreviewFramebuffer(PrefabPreviewSession& session);
 	};
 }

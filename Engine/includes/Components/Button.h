@@ -141,6 +141,7 @@ namespace buki
         StaticFunctionBinding& GetOnClickBinding() { return m_OnClickBinding; }
         const StaticFunctionBinding& GetOnClickBinding() const { return m_OnClickBinding; }
 
+        bool TryGetWorldBounds(OrientedBox& out) const override;
         
         const std::vector<PropertyInfo>& GetProperties() const
         {

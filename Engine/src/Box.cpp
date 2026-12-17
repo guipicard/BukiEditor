@@ -52,3 +52,16 @@ void buki::Box::AppendPhysicsKey(std::vector<float>& key) const
     // def.filter is left out until it is applied in SetPhysics.
     key.insert(key.end(), { def.size.x, def.size.y, def.positionOffset.x, def.positionOffset.y, def.density, def.friction, def.restitution, def.isSensor ? 1.0f : 0.0f });
 }
+
+bool buki::Box::TryGetWorldBounds(OrientedBox& out) const
+{
+    const Vector2 size = GetScaledSize();
+
+    if (size.x <= 0.0f || size.y <= 0.0f)
+        return false;
+
+    out.center = ToWorldCenter(def.positionOffset);
+    out.halfSize = Vector2{ size.x * 0.5f, size.y * 0.5f };
+    out.rotation = m_Entity->Tm().GetRotation().GetRadians();
+    return true;
+}

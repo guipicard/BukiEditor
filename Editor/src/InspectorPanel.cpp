@@ -266,12 +266,15 @@ void buki::InspectorPanel::RenderSingleEntityInspector(Entity* entity, EditorSta
 
 	if (ImGui::CollapsingHeader("Components", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		for (auto& [type, component] : entity->GetComponentsByType())
+		for (Component* component : entity->GetComponents())
 		{
-			if (component == nullptr) continue;
+			if (component == nullptr)
+			{
+				continue;
+			}
 
-			std::string cmpName = ComponentFactory::GetTypeName(*type);
-			if (cmpName.empty()) cmpName = type->name();
+			std::string cmpName = ComponentFactory::GetTypeName(typeid(*component));
+			if (cmpName.empty()) cmpName = typeid(*component).name();
 
 			changed |= InspectorPropertyDrawer::DrawComponent(component, &cmpName);
 
@@ -343,20 +346,8 @@ void buki::InspectorPanel::RenderMultiEntityInspector(const std::vector<Entity*>
 
 	if (changed)
 	{
-		for (auto& e : selected)
-		{
-			e->Set();
-		}
 		state.MarkSceneDirty();
 	}
-}
-
-std::string buki::InspectorPanel::RemoveComponent(Component* cmp)
-{
-	std::string name = ComponentFactory::GetTypeName(typeid(cmp));
-	if (!ImGui::Button(("Remove " + name).c_str()))
-		return "";
-	return name;
 }
 
 bool buki::InspectorPanel::SaveSelectedEntityAsPrefab(Entity* entity)
@@ -491,26 +482,19 @@ void buki::InspectorPanel::RenderPrefabInspector(EditorState& state, IWorld& wor
 
 	std::string componentToRemove;
 
-	if (ImGui::CollapsingHeader("Components", ImGuiTreeNodeFlags_DefaultOpen))
+	for (Component* component : entity->GetComponents())
 	{
-		for (auto& [type, component] : entity->GetComponentsByType())
+		if (component == nullptr)
 		{
-			if (component == nullptr)
-				continue;
-
-			std::string cmpName = ComponentFactory::GetTypeName(*type);
-			if (cmpName.empty())
-				cmpName = type->name();
-
-			bool componentChanged = false;
-
-			componentChanged = InspectorPropertyDrawer::DrawComponent(component, &cmpName);
-
-			changed |= componentChanged;
-
-			if (ImGui::Button(("Remove##Prefab_" + cmpName).c_str()))
-				componentToRemove = cmpName;
+			continue;
 		}
+
+		std::string cmpName = ComponentFactory::GetTypeName(typeid(*component));
+		if (cmpName.empty()) cmpName = typeid(*component).name();
+
+		changed |= InspectorPropertyDrawer::DrawComponent(component, &cmpName);
+
+		if (ImGui::Button(("Remove##" + cmpName).c_str())) componentToRemove = cmpName;
 	}
 
 	if (!componentToRemove.empty())
@@ -520,7 +504,7 @@ void buki::InspectorPanel::RenderPrefabInspector(EditorState& state, IWorld& wor
 
 	if (changed)
 	{
-		entity->Set();
+		entity->RefreshDirtyComponents();
 
 		const std::string key = fs::absolute(state.selectedPrefabPath).lexically_normal().string();
 		auto& prefabAssets = world.GetPrefabAssets();
@@ -553,7 +537,7 @@ bool buki::InspectorPanel::DrawPrefabEntitySection(Entity* entity)
 
 		if (ImGui::TreeNodeEx("Transform", ImGuiTreeNodeFlags_DefaultOpen))
 		{
-			auto t = entity->Tm();
+			auto& t = entity->Tm();
 			Vector2 position = t.GetPosition();
 			float pos[2] = { position.x, position.y };
 			if (ImGui::DragFloat2("Position", pos, 0.1f, 0.0f, 0.0f, "%.3f"))
@@ -562,11 +546,11 @@ bool buki::InspectorPanel::DrawPrefabEntitySection(Entity* entity)
 				changed = true;
 			}
 
-			Vector2 size = t.GetSize();
-			float sizeValues[2] = { size.x, size.y };
-			if (ImGui::DragFloat2("Size", sizeValues, 0.1f, 0.0f, 0.0f, "%.3f"))
+			Vector2 scale = t.GetScale();
+			float scaleValues[2] = { scale.x, scale.y };
+			if (ImGui::DragFloat2("Scale", scaleValues, 0.1f, 0.0f, 0.0f, "%.3f"))
 			{
-				t.SetSize(Vector2{ sizeValues[0], sizeValues[1] });
+				entity->SetScale(Vector2{ scaleValues[0], scaleValues[1] });
 				changed = true;
 			}
 

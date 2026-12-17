@@ -20,6 +20,11 @@
 #include "AnimationAsset.h"
 #include "PropertyWidgets.h"
 
+#include "MixedFieldWidgets.h"
+#include "imgui_internal.h"
+
+namespace mf = buki::MixedFields;
+
 namespace
 {
 	float GetInspectorValueWidth()
@@ -53,7 +58,7 @@ namespace
 		std::string search;
 	};
 
-	std::unordered_map<std::string,std::vector<buki::BrowserEntry>> sCachedEntries;
+	std::unordered_map<std::string, std::vector<buki::BrowserEntry>> sCachedEntries;
 
 	static std::unordered_map<ImGuiID, FloatingAssetPickerState> sAssetPickerStates;
 	static std::unordered_map<ImGuiID, MixedTextState> sMixedTextStates;
@@ -889,7 +894,7 @@ namespace
 		return true;
 	}
 	// ------ Mixed Fields
-	
+
 	bool DrawMixedBoolField(const char* id, bool mixed, bool& value)
 	{
 		ImGui::PushID(id);
@@ -898,210 +903,6 @@ namespace
 		ImGui::PopItemFlag();
 		ImGui::PopID();
 		return changed;
-	}
-
-	static bool DrawMixedRectFDragFieldPerAxis(
-		const char* id,
-		bool mixedX,
-		bool mixedY,
-		bool mixedW,
-		bool mixedH,
-		float& x,
-		float& y,
-		float& w,
-		float& h,
-		float& deltaX,
-		float& deltaY,
-		float& deltaW,
-		float& deltaH,
-		bool& changedX,
-		bool& changedY,
-		bool& changedW,
-		bool& changedH,
-		float speed = 0.1f,
-		const char* format = "%.1f")
-	{
-		changedX = false;
-		changedY = false;
-		changedW = false;
-		changedH = false;
-
-		deltaX = 0.0f;
-		deltaY = 0.0f;
-		deltaW = 0.0f;
-		deltaH = 0.0f;
-
-		const float originalX = x;
-		const float originalY = y;
-		const float originalW = w;
-		const float originalH = h;
-
-		ImGui::PushID(id);
-
-		const float avail = ImGui::GetContentRegionAvail().x;
-		const float axisWidth = 14.0f;
-		const float spacing = ImGui::GetStyle().ItemSpacing.x;
-		const bool compact = avail < 220.0f;
-
-		if (compact)
-		{
-			const float fieldWidth = std::max(20.0f, (avail - (axisWidth * 2.0f) - (spacing * 3.0f)) * 0.5f);
-
-			ImGui::TextUnformatted("X");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedX);
-			if (ImGui::DragFloat("##X", &x, speed, 0.0f, 0.0f, format))
-			{
-				deltaX = x - originalX;
-				changedX = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::SameLine();
-			ImGui::TextUnformatted("Y");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedY);
-			if (ImGui::DragFloat("##Y", &y, speed, 0.0f, 0.0f, format))
-			{
-				deltaY = y - originalY;
-				changedY = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::TextUnformatted("W");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedW);
-			if (ImGui::DragFloat("##W", &w, speed, 0.0f, 0.0f, format))
-			{
-				deltaW = w - originalW;
-				changedW = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::SameLine();
-			ImGui::TextUnformatted("H");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedH);
-			if (ImGui::DragFloat("##H", &h, speed, 0.0f, 0.0f, format))
-			{
-				deltaH = h - originalH;
-				changedH = true;
-			}
-			ImGui::PopItemFlag();
-		}
-		else
-		{
-			const float fieldWidth = std::max(18.0f, (avail - (axisWidth * 4.0f) - (spacing * 7.0f)) * 0.25f);
-
-			ImGui::TextUnformatted("X");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedX);
-			if (ImGui::DragFloat("##X", &x, speed, 0.0f, 0.0f, format))
-			{
-				deltaX = x - originalX;
-				changedX = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::SameLine();
-			ImGui::TextUnformatted("Y");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedY);
-			if (ImGui::DragFloat("##Y", &y, speed, 0.0f, 0.0f, format))
-			{
-				deltaY = y - originalY;
-				changedY = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::SameLine();
-			ImGui::TextUnformatted("W");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedW);
-			if (ImGui::DragFloat("##W", &w, speed, 0.0f, 0.0f, format))
-			{
-				deltaW = w - originalW;
-				changedW = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::SameLine();
-			ImGui::TextUnformatted("H");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedH);
-			if (ImGui::DragFloat("##H", &h, speed, 0.0f, 0.0f, format))
-			{
-				deltaH = h - originalH;
-				changedH = true;
-			}
-			ImGui::PopItemFlag();
-		}
-
-		ImGui::PopID();
-		return changedX || changedY || changedW || changedH;
-	}
-
-	static bool DrawMixedVector2DragDeltaFieldPerAxis(
-		const char* id,
-		bool mixedX,
-		bool mixedY,
-		float& x,
-		float& y,
-		float& deltaX,
-		float& deltaY,
-		bool& changedX,
-		bool& changedY,
-		const char* format = "%.1f")
-	{
-		changedX = false;
-		changedY = false;
-		deltaX = 0.0f;
-		deltaY = 0.0f;
-
-		const float originalX = x;
-		const float originalY = y;
-
-		ImGui::PushID(id);
-
-		const float totalWidth = ImGui::GetContentRegionAvail().x;
-		const float axisWidth = 14.0f;
-		const float spacing = ImGui::GetStyle().ItemSpacing.x;
-		const float fieldWidth = std::max(20.0f, (totalWidth - (axisWidth * 2.0f) - (spacing * 3.0f)) * 0.5f);
-
-		ImGui::TextUnformatted("X");
-		ImGui::SameLine();
-		ImGui::SetNextItemWidth(fieldWidth);
-		ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedX);
-		if (ImGui::DragFloat("##X", &x, 0.1f, 0.0f, 0.0f, format))
-		{
-			deltaX = x - originalX;
-			changedX = true;
-		}
-		ImGui::PopItemFlag();
-
-		ImGui::SameLine();
-
-		ImGui::TextUnformatted("Y");
-		ImGui::SameLine();
-		ImGui::SetNextItemWidth(fieldWidth);
-		ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedY);
-		if (ImGui::DragFloat("##Y", &y, 0.1f, 0.0f, 0.0f, format))
-		{
-			deltaY = y - originalY;
-			changedY = true;
-		}
-		ImGui::PopItemFlag();
-
-		ImGui::PopID();
-		return changedX || changedY;
 	}
 
 	bool DrawMixedStringEditor(const char* id, bool mixed, std::string& value, float width = 0.0f)
@@ -1120,7 +921,7 @@ namespace
 		const float resolvedWidth = width > 0.0f ? width : ImGui::GetContentRegionAvail().x;
 		ImGui::SetNextItemWidth(resolvedWidth);
 
-		if (ImGui::InputText("##MixedStringField", buffer, sizeof(buffer)))
+		if (ImGui::InputText("##MixedStringField", buffer, sizeof(buffer), ImGuiInputTextFlags_AutoSelectAll))
 		{
 			state.value = buffer;
 			if (state.value != "-")
@@ -1138,208 +939,6 @@ namespace
 	}
 
 	// ------ Core helpers
-
-	static bool DrawMixedIntDragDeltaField(
-		const char* id,
-		bool mixed,
-		int& value,
-		int& delta,
-		float speed = 1.0f)
-	{
-		delta = 0;
-		const int originalValue = value;
-
-		ImGui::PushID(id);
-		ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-
-		ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixed);
-		const bool changed = ImGui::DragInt("##Value", &value, speed);
-		ImGui::PopItemFlag();
-
-		ImGui::PopID();
-
-		if (!changed)
-			return false;
-
-		delta = value - originalValue;
-		return true;
-	}
-
-	static bool DrawMixedFloatDragDeltaField(
-		const char* id,
-		bool mixed,
-		float& value,
-		float& delta,
-		float speed = 0.1f,
-		const char* format = "%.1f")
-	{
-		delta = 0.0f;
-		const float originalValue = value;
-
-		ImGui::PushID(id);
-		ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-
-		ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixed);
-		const bool changed = ImGui::DragFloat("##Value", &value, speed, 0.0f, 0.0f, format);
-		ImGui::PopItemFlag();
-
-		ImGui::PopID();
-
-		if (!changed)
-			return false;
-
-		delta = value - originalValue;
-		return true;
-	}
-
-	static bool DrawMixedRectFDragDeltaFieldPerAxis(
-		const char* id,
-		bool mixedX,
-		bool mixedY,
-		bool mixedW,
-		bool mixedH,
-		float& x,
-		float& y,
-		float& w,
-		float& h,
-		float& deltaX,
-		float& deltaY,
-		float& deltaW,
-		float& deltaH,
-		bool& changedX,
-		bool& changedY,
-		bool& changedW,
-		bool& changedH,
-		float speed = 0.1f,
-		const char* format = "%.1f")
-	{
-		changedX = false;
-		changedY = false;
-		changedW = false;
-		changedH = false;
-
-		deltaX = 0.0f;
-		deltaY = 0.0f;
-		deltaW = 0.0f;
-		deltaH = 0.0f;
-
-		const float originalX = x;
-		const float originalY = y;
-		const float originalW = w;
-		const float originalH = h;
-
-		ImGui::PushID(id);
-
-		const float avail = ImGui::GetContentRegionAvail().x;
-		const float axisWidth = 14.0f;
-		const float spacing = ImGui::GetStyle().ItemSpacing.x;
-		const bool compact = avail < 220.0f;
-
-		if (compact)
-		{
-			const float fieldWidth = std::max(20.0f, (avail - (axisWidth * 2.0f) - (spacing * 3.0f)) * 0.5f);
-
-			ImGui::TextUnformatted("X");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedX);
-			if (ImGui::DragFloat("##X", &x, speed, 0.0f, 0.0f, format))
-			{
-				deltaX = x - originalX;
-				changedX = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::SameLine();
-			ImGui::TextUnformatted("Y");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedY);
-			if (ImGui::DragFloat("##Y", &y, speed, 0.0f, 0.0f, format))
-			{
-				deltaY = y - originalY;
-				changedY = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::TextUnformatted("W");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedW);
-			if (ImGui::DragFloat("##W", &w, speed, 0.0f, 0.0f, format))
-			{
-				deltaW = w - originalW;
-				changedW = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::SameLine();
-			ImGui::TextUnformatted("H");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedH);
-			if (ImGui::DragFloat("##H", &h, speed, 0.0f, 0.0f, format))
-			{
-				deltaH = h - originalH;
-				changedH = true;
-			}
-			ImGui::PopItemFlag();
-		}
-		else
-		{
-			const float fieldWidth = std::max(18.0f, (avail - (axisWidth * 4.0f) - (spacing * 7.0f)) * 0.25f);
-
-			ImGui::TextUnformatted("X");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedX);
-			if (ImGui::DragFloat("##X", &x, speed, 0.0f, 0.0f, format))
-			{
-				deltaX = x - originalX;
-				changedX = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::SameLine();
-			ImGui::TextUnformatted("Y");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedY);
-			if (ImGui::DragFloat("##Y", &y, speed, 0.0f, 0.0f, format))
-			{
-				deltaY = y - originalY;
-				changedY = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::SameLine();
-			ImGui::TextUnformatted("W");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedW);
-			if (ImGui::DragFloat("##W", &w, speed, 0.0f, 0.0f, format))
-			{
-				deltaW = w - originalW;
-				changedW = true;
-			}
-			ImGui::PopItemFlag();
-
-			ImGui::SameLine();
-			ImGui::TextUnformatted("H");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(fieldWidth);
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixedH);
-			if (ImGui::DragFloat("##H", &h, speed, 0.0f, 0.0f, format))
-			{
-				deltaH = h - originalH;
-				changedH = true;
-			}
-			ImGui::PopItemFlag();
-		}
-
-		ImGui::PopID();
-		return changedX || changedY || changedW || changedH;
-	}
 
 	static bool DrawMixedColorDragDeltaField(
 		const char* label,
@@ -1382,6 +981,12 @@ namespace
 		const bool edited = ImGui::ColorEdit4("##Value", rgba);
 		ImGui::PopItemFlag();
 
+		if (mixedR || mixedG || mixedB || mixedA)
+		{
+			ImGui::SameLine();
+			ImGui::TextDisabled("-");
+		}
+
 		ImGui::PopID();
 
 		if (!edited)
@@ -1414,16 +1019,15 @@ namespace
 
 		return changedR || changedG || changedB || changedA;
 	}
-	
+
 	// ------ Shared Fields
 
 	bool DrawSharedIntProperty(const buki::PropertyInfo& propInfo, const std::vector<int*>& values)
 	{
-		if (values.empty())
+		if (values.empty() || propInfo.prop.fields.empty())
 			return false;
 
-		std::vector<buki::BukiField> fields = propInfo.prop.fields;
-		buki::BukiField lastField = fields[fields.size() - 1];
+		const buki::BukiField& lastField = propInfo.prop.fields.back();
 
 		std::vector<int> snapshot;
 		snapshot.reserve(values.size());
@@ -1432,67 +1036,38 @@ namespace
 
 		const bool mixed = !AreAllEqualValues(snapshot);
 		int value = snapshot[0];
-		int delta = 0;
-		bool edited = false;
+
+		ImGui::PushID(lastField.name.c_str());
+		ImGui::TextUnformatted(lastField.key.c_str());
+		ImGui::SameLine();
 
 		if (propInfo.hasMin && propInfo.hasMax)
 		{
-			ImGui::PushID(lastField.key.c_str());
-
-			ImGui::TextUnformatted(lastField.name.c_str());
-			ImGui::SameLine();
-
-			ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, mixed);
-			edited = ImGui::SliderInt(("##" + lastField.key).c_str(), &value,
-				static_cast<int>(propInfo.minValue),
-				static_cast<int>(propInfo.maxValue));
-			ImGui::PopItemFlag();
-
+			const bool edited = mf::MixedSliderInt("##Value", mixed, value, static_cast<int>(propInfo.minValue), static_cast<int>(propInfo.maxValue));
 			ImGui::PopID();
 
-			if (edited)
-				delta = value - snapshot[0];
-		}
-		else
-		{
-			ImGui::PushID(lastField.key.c_str());
-			ImGui::TextUnformatted(lastField.key.c_str());
-			ImGui::SameLine();
-			ImGui::PopID();
-			edited = DrawMixedIntDragDeltaField(
-				lastField.name.c_str(),
-				mixed,
-				value,
-				delta,
-				propInfo.dragSpeed > 0.0f ? propInfo.dragSpeed : 1.0f);
+			if (!edited)
+				return false;
+
+			ApplySharedValue(values, value);
+			return true;
 		}
 
-		if (!edited)
+		const mf::Edit<int> edit = mf::MixedDragInt("##Value", mixed, value, propInfo.dragSpeed > 0.0f ? propInfo.dragSpeed : 1.0f);
+		ImGui::PopID();
+
+		if (!edit.changed)
 			return false;
-
-		if (propInfo.hasMin && value < static_cast<int>(propInfo.minValue))
-			value = static_cast<int>(propInfo.minValue);
-		if (propInfo.hasMax && value > static_cast<int>(propInfo.maxValue))
-			value = static_cast<int>(propInfo.maxValue);
 
 		for (int* ptr : values)
 		{
 			if (ptr == nullptr)
 				continue;
 
-			if (mixed && !propInfo.hasMin && !propInfo.hasMax)
-			{
-				*ptr += delta;
-
-				if (propInfo.hasMin && *ptr < static_cast<int>(propInfo.minValue))
-					*ptr = static_cast<int>(propInfo.minValue);
-				if (propInfo.hasMax && *ptr > static_cast<int>(propInfo.maxValue))
-					*ptr = static_cast<int>(propInfo.maxValue);
-			}
-			else
-			{
-				*ptr = value;
-			}
+			int next = mf::Apply(edit, *ptr, value);
+			if (propInfo.hasMin) next = std::max(next, static_cast<int>(propInfo.minValue));
+			if (propInfo.hasMax) next = std::min(next, static_cast<int>(propInfo.maxValue));
+			*ptr = next;
 		}
 
 		return true;
@@ -1500,11 +1075,10 @@ namespace
 
 	bool DrawSharedFloatProperty(const buki::PropertyInfo& propInfo, const std::vector<float*>& values)
 	{
-		if (values.empty())
+		if (values.empty() || propInfo.prop.fields.empty())
 			return false;
 
-		std::vector<buki::BukiField> fields = propInfo.prop.fields;
-		buki::BukiField lastField = fields[fields.size() - 1];
+		const buki::BukiField& lastField = propInfo.prop.fields.back();
 
 		std::vector<float> snapshot;
 		snapshot.reserve(values.size());
@@ -1513,36 +1087,124 @@ namespace
 
 		const bool mixed = !AreAllEqualValues(snapshot);
 		float value = snapshot[0];
-		float delta = 0.0f;
 
-		ImGui::PushID(lastField.key.c_str());
+		ImGui::PushID(lastField.name.c_str());
 		ImGui::TextUnformatted(lastField.key.c_str());
 		ImGui::SameLine();
+
+		const mf::Edit<float> edit = mf::MixedDragFloat("##Value", mixed, value, propInfo.dragSpeed > 0.0f ? propInfo.dragSpeed : 0.1f, "%.3f");
 		ImGui::PopID();
 
-		if (!DrawMixedFloatDragDeltaField(
-			lastField.name.c_str(),
-			mixed,
-			value,
-			delta,
-			propInfo.dragSpeed > 0.0f ? propInfo.dragSpeed : 0.1f,
-			"%.1f"))
-		{
+		if (!edit.changed)
 			return false;
-		}
 
 		for (float* ptr : values)
 		{
 			if (ptr == nullptr)
 				continue;
 
-			if (mixed) *ptr += delta;
-			else *ptr = value;
+			float next = mf::Apply(edit, *ptr, value);
+			if (propInfo.hasMin) next = std::max(next, propInfo.minValue);
+			if (propInfo.hasMax) next = std::min(next, propInfo.maxValue);
+			*ptr = next;
+		}
 
-			if (propInfo.hasMin && *ptr < propInfo.minValue)
-				*ptr = propInfo.minValue;
-			if (propInfo.hasMax && *ptr > propInfo.maxValue)
-				*ptr = propInfo.maxValue;
+		return true;
+	}
+
+	bool DrawSharedVector2Property(const buki::PropertyInfo& propInfo, const std::vector<buki::Vector2*>& values)
+	{
+		if (values.empty() || propInfo.prop.fields.empty())
+			return false;
+
+		const buki::BukiField& lastField = propInfo.prop.fields.back();
+
+		std::vector<buki::Vector2> snapshot;
+		snapshot.reserve(values.size());
+		for (buki::Vector2* ptr : values)
+			snapshot.push_back(ptr ? *ptr : buki::Vector2{});
+
+		buki::Vector2 value = snapshot[0];
+
+		ImGui::TextUnformatted(lastField.key.c_str());
+		ImGui::SameLine();
+
+		const mf::Vector2Edit edit = mf::MixedDragVector2(
+			("##" + lastField.name).c_str(),
+			!AreAllEqualVector2X(snapshot),
+			!AreAllEqualVector2Y(snapshot),
+			value,
+			propInfo.dragSpeed > 0.0f ? propInfo.dragSpeed : 0.1f,
+			"%.3f");
+
+		if (!edit.Changed())
+			return false;
+
+		for (buki::Vector2* ptr : values)
+		{
+			if (ptr == nullptr)
+				continue;
+
+			if (edit.x.changed)
+			{
+				ptr->x = mf::Apply(edit.x, ptr->x, value.x);
+				if (propInfo.hasMin) ptr->x = std::max(ptr->x, propInfo.minValue);
+				if (propInfo.hasMax) ptr->x = std::min(ptr->x, propInfo.maxValue);
+			}
+
+			if (edit.y.changed)
+			{
+				ptr->y = mf::Apply(edit.y, ptr->y, value.y);
+				if (propInfo.hasMin) ptr->y = std::max(ptr->y, propInfo.minValue);
+				if (propInfo.hasMax) ptr->y = std::min(ptr->y, propInfo.maxValue);
+			}
+		}
+
+		return true;
+	}
+
+	bool DrawSharedRectFProperty(const buki::PropertyInfo& propInfo, const std::vector<buki::RectF*>& values)
+	{
+		if (values.empty() || propInfo.prop.fields.empty())
+			return false;
+
+		const buki::BukiField& lastField = propInfo.prop.fields.back();
+
+		std::vector<float> xs, ys, ws, hs;
+		for (buki::RectF* ptr : values)
+		{
+			const buki::RectF rect = ptr ? *ptr : buki::RectF{};
+			xs.push_back(rect.x);
+			ys.push_back(rect.y);
+			ws.push_back(rect.w);
+			hs.push_back(rect.h);
+		}
+
+		buki::RectF value{ xs[0], ys[0], ws[0], hs[0] };
+
+		ImGui::TextUnformatted(lastField.key.c_str());
+		ImGui::SameLine();
+
+		const mf::RectEdit edit = mf::MixedDragRect(
+			("##" + lastField.name).c_str(),
+			!AreAllEqualValues(xs),
+			!AreAllEqualValues(ys),
+			!AreAllEqualValues(ws),
+			!AreAllEqualValues(hs),
+			value);
+
+		if (!edit.Changed())
+			return false;
+
+		for (buki::RectF* ptr : values)
+		{
+			if (ptr == nullptr)
+				continue;
+
+			if (edit.x.changed) ptr->x = mf::Apply(edit.x, ptr->x, value.x);
+			if (edit.y.changed) ptr->y = mf::Apply(edit.y, ptr->y, value.y);
+			if (edit.w.changed) ptr->w = mf::Apply(edit.w, ptr->w, value.w);
+			if (edit.h.changed) ptr->h = mf::Apply(edit.h, ptr->h, value.h);
 		}
 
 		return true;
@@ -1692,170 +1354,6 @@ namespace
 		return true;
 	}
 
-	bool DrawSharedVector2Property(const buki::PropertyInfo& propInfo, const std::vector<buki::Vector2*>& values)
-	{
-		if (values.empty())
-			return false;
-
-		std::vector<buki::BukiField> fields = propInfo.prop.fields;
-		if (fields.empty())
-			return false;
-
-		const buki::BukiField& lastField = fields.back();
-
-		std::vector<buki::Vector2> snapshot;
-		snapshot.reserve(values.size());
-		for (buki::Vector2* ptr : values)
-			snapshot.push_back(ptr ? *ptr : buki::Vector2{});
-
-		const bool mixedX = !AreAllEqualVector2X(snapshot);
-		const bool mixedY = !AreAllEqualVector2Y(snapshot);
-
-		float x = snapshot[0].x;
-		float y = snapshot[0].y;
-		float deltaX = 0.0f;
-		float deltaY = 0.0f;
-		bool changedX = false;
-		bool changedY = false;
-
-		ImGui::TextUnformatted(lastField.key.c_str());
-		ImGui::SameLine();
-
-		if (!DrawMixedVector2DragDeltaFieldPerAxis(
-			("##" + lastField.name).c_str(),
-			mixedX,
-			mixedY,
-			x,
-			y,
-			deltaX,
-			deltaY,
-			changedX,
-			changedY,
-			"%.1f"))
-		{
-			return false;
-		}
-
-		for (buki::Vector2* ptr : values)
-		{
-			if (ptr == nullptr)
-				continue;
-
-			if (changedX)
-			{
-				if (mixedX) ptr->x += deltaX;
-				else ptr->x = x;
-			}
-
-			if (changedY)
-			{
-				if (mixedY) ptr->y += deltaY;
-				else ptr->y = y;
-			}
-
-			if (propInfo.hasMin)
-			{
-				if (ptr->x < propInfo.minValue) ptr->x = propInfo.minValue;
-				if (ptr->y < propInfo.minValue) ptr->y = propInfo.minValue;
-			}
-
-			if (propInfo.hasMax)
-			{
-				if (ptr->x > propInfo.maxValue) ptr->x = propInfo.maxValue;
-				if (ptr->y > propInfo.maxValue) ptr->y = propInfo.maxValue;
-			}
-		}
-
-		return true;
-	}
-
-	bool DrawSharedRectFProperty(const buki::PropertyInfo& propInfo, const std::vector<buki::RectF*>& values)
-	{
-		if (values.empty())
-			return false;
-
-		std::vector<buki::BukiField> fields = propInfo.prop.fields;
-		if (fields.empty())
-			return false;
-
-		const buki::BukiField& lastField = fields.back();
-
-		std::vector<float> xs, ys, ws, hs;
-		xs.reserve(values.size());
-		ys.reserve(values.size());
-		ws.reserve(values.size());
-		hs.reserve(values.size());
-
-		for (buki::RectF* ptr : values)
-		{
-			const buki::RectF rect = ptr ? *ptr : buki::RectF{};
-			xs.push_back(rect.x);
-			ys.push_back(rect.y);
-			ws.push_back(rect.w);
-			hs.push_back(rect.h);
-		}
-
-		const bool mixedX = !AreAllEqualValues(xs);
-		const bool mixedY = !AreAllEqualValues(ys);
-		const bool mixedW = !AreAllEqualValues(ws);
-		const bool mixedH = !AreAllEqualValues(hs);
-
-		float x = xs[0];
-		float y = ys[0];
-		float w = ws[0];
-		float h = hs[0];
-
-		float deltaX = 0.0f;
-		float deltaY = 0.0f;
-		float deltaW = 0.0f;
-		float deltaH = 0.0f;
-
-		bool changedX = false;
-		bool changedY = false;
-		bool changedW = false;
-		bool changedH = false;
-
-		ImGui::TextUnformatted(lastField.key.c_str());
-		ImGui::SameLine();
-
-		if (!DrawMixedRectFDragFieldPerAxis(
-			("##" + lastField.name).c_str(),
-			mixedX,
-			mixedY,
-			mixedW,
-			mixedH,
-			x,
-			y,
-			w,
-			h,
-			deltaX,
-			deltaY,
-			deltaW,
-			deltaH,
-			changedX,
-			changedY,
-			changedW,
-			changedH,
-			0.1f,
-			"%.1f"))
-		{
-			return false;
-		}
-
-		for (buki::RectF* ptr : values)
-		{
-			if (ptr == nullptr)
-				continue;
-
-			if (changedX) ptr->x = x;
-			if (changedY) ptr->y = y;
-			if (changedW) ptr->w = w;
-			if (changedH) ptr->h = h;
-		}
-
-		return true;
-	}
-
 	bool DrawSharedColorProperty(const buki::PropertyInfo& propInfo, const std::vector<buki::Color*>& values)
 	{
 		if (values.empty())
@@ -1929,29 +1427,10 @@ namespace
 			if (ptr == nullptr)
 				continue;
 
-			if (changedR)
-			{
-				if (mixedR) ptr->r += deltaR;
-				else ptr->r = r;
-			}
-
-			if (changedG)
-			{
-				if (mixedG) ptr->g += deltaG;
-				else ptr->g = g;
-			}
-
-			if (changedB)
-			{
-				if (mixedB) ptr->b += deltaB;
-				else ptr->b = b;
-			}
-
-			if (changedA)
-			{
-				if (mixedA) ptr->a += deltaA;
-				else ptr->a = a;
-			}
+			if (changedR) ptr->r = r;
+			if (changedG) ptr->g = g;
+			if (changedB) ptr->b = b;
+			if (changedA) ptr->a = a;
 
 			ptr->r = std::clamp(ptr->r, 0.0f, 1.0f);
 			ptr->g = std::clamp(ptr->g, 0.0f, 1.0f);
@@ -2017,10 +1496,7 @@ namespace
 		return true;
 	}
 
-	bool DrawSharedAssetProperty(
-		const buki::PropertyInfo& propInfo,
-		const std::vector<std::string*>& values,
-		const char* payloadType)
+	bool DrawSharedAssetProperty(const buki::PropertyInfo& propInfo, const std::vector<std::string*>& values, const char* payloadType)
 	{
 		if (values.empty())
 			return false;
@@ -2139,7 +1615,7 @@ namespace
 		ImGui::PopID();
 		return changed;
 	}
-	
+
 	bool DrawSharedEntityRefProperty(const buki::PropertyInfo& propInfo, const std::vector<buki::EntityRef*>& refs)
 	{
 		if (refs.empty())
@@ -2293,7 +1769,10 @@ bool buki::InspectorPropertyDrawer::DrawComponent(Component* component, std::str
 
 		ImGui::TreePop();
 	}
-
+	if (changed)
+	{
+		component->MarkDirty();
+	}
 	return changed;
 }
 
@@ -2363,118 +1842,14 @@ bool buki::InspectorPropertyDrawer::DrawEntitySection(Entity* entity)
 			changed = true;
 		}
 
-		if (ImGui::TreeNodeEx("Transform", ImGuiTreeNodeFlags_DefaultOpen))
-		{
-			auto& transform = entity->Tm();
-
-			const Vector2 position = transform.GetPosition();
-
-			float posX = position.x;
-			float posY = position.y;
-			float deltaPosX = 0.0f;
-			float deltaPosY = 0.0f;
-			bool changedPosX = false;
-			bool changedPosY = false;
-
-			ImGui::TextUnformatted("Position");
-			ImGui::SameLine();
-
-			if (DrawMixedVector2DragDeltaFieldPerAxis(
-				"##Position",
-				false,
-				false,
-				posX,
-				posY,
-				deltaPosX,
-				deltaPosY,
-				changedPosX,
-				changedPosY,
-				"%.1f"))
-			{
-				Vector2 value = transform.GetPosition();
-
-				if (changedPosX)
-				{
-					value.x = posX;
-				}
-
-				if (changedPosY)
-				{
-					value.y = posY;
-				}
-
-				transform.SetPosition(value);
-				changed = true;
-			}
-
-			const Vector2 size = transform.GetSize();
-
-			float sizeX = size.x;
-			float sizeY = size.y;
-			float deltaSizeX = 0.0f;
-			float deltaSizeY = 0.0f;
-			bool changedSizeX = false;
-			bool changedSizeY = false;
-
-			ImGui::TextUnformatted("Size");
-			ImGui::SameLine();
-
-			if (DrawMixedVector2DragDeltaFieldPerAxis(
-				"##Size",
-				false,
-				false,
-				sizeX,
-				sizeY,
-				deltaSizeX,
-				deltaSizeY,
-				changedSizeX,
-				changedSizeY,
-				"%.1f"))
-			{
-				Vector2 value = transform.GetSize();
-
-				if (changedSizeX)
-				{
-					value.x = sizeX;
-				}
-
-				if (changedSizeY)
-				{
-					value.y = sizeY;
-				}
-
-				transform.SetSize(value);
-				changed = true;
-			}
-
-			float rotationDegrees = RadiansToClockwiseDegrees(transform.GetRotation().GetRadians());
-			float deltaDegrees = 0.0f;
-
-			ImGui::TextUnformatted("Rotation (deg, CW)");
-			ImGui::SameLine();
-
-			if (DrawMixedFloatDragDeltaField(
-				"##Rotation",
-				false,
-				rotationDegrees,
-				deltaDegrees,
-				1.0f,
-				"%.1f"))
-			{
-				transform.SetRotation(ClockwiseDegreesToRadians(rotationDegrees));
-				changed = true;
-			}
-
-			ImGui::TreePop();
-		}
+		changed |= DrawMultiTransformSection(std::vector<Entity*>{ entity });
 
 		int z = entity->GetZ();
-		int deltaZ = 0;
 
 		ImGui::TextUnformatted("Z");
 		ImGui::SameLine();
 
-		if (DrawMixedIntDragDeltaField("##Z", false, z, deltaZ))
+		if (mf::MixedDragInt("##Z", false, z).changed)
 		{
 			entity->SetZ(z);
 			Engine::Get().World().SortEntities();
@@ -2549,27 +1924,26 @@ bool buki::InspectorPropertyDrawer::DrawMultiEntitySection(const std::vector<Ent
 
 		changed |= DrawMultiTransformSection(entities);
 
-		const int firstZ = firstValid->GetZ();
-		bool mixedZ = false;
+		std::vector<int> zValues;
 		for (Entity* entity : entities)
 		{
-			if (entity != nullptr && entity->GetZ() != firstZ)
-			{
-				mixedZ = true;
-				break;
-			}
+			if (entity != nullptr)
+				zValues.push_back(entity->GetZ());
 		}
 
-		int z = firstZ;
-		int deltaZ = 0;
+		int z = zValues[0];
+
 		ImGui::TextUnformatted("Z");
 		ImGui::SameLine();
-		if (DrawMixedIntDragDeltaField("##Z", mixedZ, z, deltaZ))
+
+		const mf::Edit<int> zEdit = mf::MixedDragInt("##Z", !AreAllEqualValues(zValues), z);
+
+		if (zEdit.changed)
 		{
 			for (Entity* entity : entities)
 			{
 				if (entity != nullptr)
-					entity->SetZ(z);
+					entity->SetZ(mf::Apply(zEdit, entity->GetZ(), z));
 			}
 
 			Engine::Get().World().SortEntities();
@@ -2606,195 +1980,89 @@ bool buki::InspectorPropertyDrawer::DrawMultiEntitySection(const std::vector<Ent
 
 bool buki::InspectorPropertyDrawer::DrawMultiTransformSection(const std::vector<Entity*>& entities)
 {
-	if (entities.empty())
-	{
-		return false;
-	}
-
-	Entity* firstValid = nullptr;
-
+	std::vector<Entity*> valid;
 	for (Entity* entity : entities)
 	{
 		if (entity != nullptr)
-		{
-			firstValid = entity;
-			break;
-		}
+			valid.push_back(entity);
 	}
 
-	if (firstValid == nullptr)
-	{
+	if (valid.empty())
 		return false;
-	}
 
 	bool changed = false;
 
 	if (ImGui::TreeNodeEx("Transform", ImGuiTreeNodeFlags_DefaultOpen))
 	{
-		const Vector2 firstPosition = firstValid->Tm().GetPosition();
-		const Vector2 firstSize = firstValid->Tm().GetSize();
-		const float firstRotation = firstValid->Tm().GetRotation().GetRadians();
-
 		std::vector<Vector2> positions;
-		std::vector<Vector2> sizes;
+		std::vector<Vector2> scales;
+		std::vector<float> rotations;
 
-		positions.reserve(entities.size());
-		sizes.reserve(entities.size());
-
-		bool mixedRotation = false;
-
-		for (Entity* entity : entities)
+		for (Entity* entity : valid)
 		{
-			if (entity == nullptr)
-			{
-				continue;
-			}
-
 			positions.push_back(entity->Tm().GetPosition());
-			sizes.push_back(entity->Tm().GetSize());
-
-			if (entity->Tm().GetRotation().GetRadians() != firstRotation)
-			{
-				mixedRotation = true;
-			}
+			scales.push_back(entity->Tm().GetScale());
+			rotations.push_back(entity->Tm().GetRotation().GetRadians());
 		}
 
-		const bool mixedPosX = !AreAllEqualVector2X(positions);
-		const bool mixedPosY = !AreAllEqualVector2Y(positions);
-
-		float posX = firstPosition.x;
-		float posY = firstPosition.y;
-		float deltaPosX = 0.0f;
-		float deltaPosY = 0.0f;
-		bool changedPosX = false;
-		bool changedPosY = false;
+		Vector2 position = positions[0];
 
 		ImGui::TextUnformatted("Position");
 		ImGui::SameLine();
 
-		if (DrawMixedVector2DragDeltaFieldPerAxis(
-			"##Position",
-			mixedPosX,
-			mixedPosY,
-			posX,
-			posY,
-			deltaPosX,
-			deltaPosY,
-			changedPosX,
-			changedPosY,
-			"%.1f"))
+		const mf::Vector2Edit positionEdit = mf::MixedDragVector2(
+			"##Position", !AreAllEqualVector2X(positions), !AreAllEqualVector2Y(positions), position);
+
+		if (positionEdit.Changed())
 		{
-			for (Entity* entity : entities)
+			for (Entity* entity : valid)
 			{
-				if (entity == nullptr)
-				{
-					continue;
-				}
-
-				auto& transform = entity->Tm();
-				Vector2 value = transform.GetPosition();
-
-				if (changedPosX)
-				{
-					value.x = mixedPosX ? value.x + deltaPosX : posX;
-				}
-
-				if (changedPosY)
-				{
-					value.y = mixedPosY ? value.y + deltaPosY : posY;
-				}
-
-				transform.SetPosition(value);
+				Vector2 value = entity->Tm().GetPosition();
+				if (positionEdit.x.changed) value.x = mf::Apply(positionEdit.x, value.x, position.x);
+				if (positionEdit.y.changed) value.y = mf::Apply(positionEdit.y, value.y, position.y);
+				entity->Tm().SetPosition(value);
+				entity->SyncPhysicsTransform();
 			}
 
 			changed = true;
 		}
 
-		const bool mixedSizeX = !AreAllEqualVector2X(sizes);
-		const bool mixedSizeY = !AreAllEqualVector2Y(sizes);
+		Vector2 scale = scales[0];
 
-		float sizeX = firstSize.x;
-		float sizeY = firstSize.y;
-		float deltaSizeX = 0.0f;
-		float deltaSizeY = 0.0f;
-		bool changedSizeX = false;
-		bool changedSizeY = false;
-
-		ImGui::TextUnformatted("Size");
+		ImGui::TextUnformatted("Scale");
 		ImGui::SameLine();
 
-		if (DrawMixedVector2DragDeltaFieldPerAxis(
-			"##Size",
-			mixedSizeX,
-			mixedSizeY,
-			sizeX,
-			sizeY,
-			deltaSizeX,
-			deltaSizeY,
-			changedSizeX,
-			changedSizeY,
-			"%.1f"))
+		const mf::Vector2Edit scaleEdit = mf::MixedDragVector2(
+			"##Scale", !AreAllEqualVector2X(scales), !AreAllEqualVector2Y(scales), scale);
+
+		if (scaleEdit.Changed())
 		{
-			for (Entity* entity : entities)
+			for (Entity* entity : valid)
 			{
-				if (entity == nullptr)
-				{
-					continue;
-				}
-
-				auto& transform = entity->Tm();
-				Vector2 value = transform.GetSize();
-
-				if (changedSizeX)
-				{
-					value.x = mixedSizeX ? value.x + deltaSizeX : sizeX;
-				}
-
-				if (changedSizeY)
-				{
-					value.y = mixedSizeY ? value.y + deltaSizeY : sizeY;
-				}
-
-				transform.SetSize(value);
+				Vector2 value = entity->Tm().GetScale();
+				if (scaleEdit.x.changed) value.x = mf::Apply(scaleEdit.x, value.x, scale.x);
+				if (scaleEdit.y.changed) value.y = mf::Apply(scaleEdit.y, value.y, scale.y);
+				entity->SetScale(value);
 			}
 
 			changed = true;
 		}
 
-		float rotationDegrees = RadiansToClockwiseDegrees(firstRotation);
-		float deltaDegrees = 0.0f;
+		float degrees = RadiansToClockwiseDegrees(rotations[0]);
 
 		ImGui::TextUnformatted("Rotation (deg, CW)");
 		ImGui::SameLine();
 
-		if (DrawMixedFloatDragDeltaField(
-			"##Rotation",
-			mixedRotation,
-			rotationDegrees,
-			deltaDegrees,
-			1.0f,
-			"%.1f"))
+		const mf::Edit<float> rotationEdit = mf::MixedDragFloat(
+			"##Rotation", !AreAllEqualValues(rotations), degrees, 1.0f, "%.1f");
+
+		if (rotationEdit.changed)
 		{
-			const float targetRadians = ClockwiseDegreesToRadians(rotationDegrees);
-			const float deltaRadians = ClockwiseDegreesToRadians(deltaDegrees);
-
-			for (Entity* entity : entities)
+			for (Entity* entity : valid)
 			{
-				if (entity == nullptr)
-				{
-					continue;
-				}
-
-				auto& transform = entity->Tm();
-
-				if (mixedRotation)
-				{
-					transform.SetRotation(transform.GetRotation().GetRadians() + deltaRadians);
-				}
-				else
-				{
-					transform.SetRotation(targetRadians);
-				}
+				const float current = RadiansToClockwiseDegrees(entity->Tm().GetRotation().GetRadians());
+				entity->Tm().SetRotation(ClockwiseDegreesToRadians(mf::Apply(rotationEdit, current, degrees)));
+				entity->SyncPhysicsTransform();
 			}
 
 			changed = true;
@@ -3651,6 +2919,21 @@ bool buki::InspectorPropertyDrawer::DrawSharedComponent(const std::string& compo
 		}
 	}
 
+	if (changed)
+	{
+		for (Entity* entity : entities)
+		{
+			if (entity == nullptr)
+			{
+				continue;
+			}
+
+			if (Component* component = entity->GetComponentByTypeName(componentTypeName))
+			{
+				component->MarkDirty();
+			}
+		}
+	}
 	return changed;
 }
 

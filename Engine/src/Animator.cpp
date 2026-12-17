@@ -146,4 +146,17 @@ namespace buki
 	{
 		return m_Player.IsPlaying();
 	}
+
+	bool buki::Animator::TryGetWorldBounds(OrientedBox& out) const
+	{
+		if (m_Entity == nullptr)
+			return false;
+
+		const Vector2 scale = m_Entity->Tm().GetScale().GetAbs();
+
+		out.center = m_Entity->Tm().GetPosition();
+		out.halfSize = Vector2{ m_Size.x * scale.x * 0.5f, m_Size.y * scale.y * 0.5f };
+		out.rotation = 0.0f;
+		return true;
+	}
 }

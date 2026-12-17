@@ -92,6 +92,8 @@ namespace buki
 			MarkDirty();
 		}
 
+		bool TryGetWorldBounds(OrientedBox& out) const override;
+
 	public:
 		const std::vector<PropertyInfo>& GetProperties() const override
 		{

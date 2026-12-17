@@ -61,6 +61,11 @@ namespace buki
 		void RequestPhysicsRebuild();
 		void SetScale(const Vector2& scale);
 
+		void SyncPhysicsTransform();
+
+		std::vector<OrientedBox> GetBounds() const;
+		bool ContainsPoint(const Vector2& point) const;
+
 		template<typename T>
 		T* AddComponent()
 		{

@@ -80,6 +80,8 @@ namespace buki
 
 		AnimatorParams params;
 
+		bool TryGetWorldBounds(OrientedBox& out) const override;
+
 		const std::vector<PropertyInfo>& GetProperties() const override
 		{
 			static std::vector<PropertyInfo> properties =

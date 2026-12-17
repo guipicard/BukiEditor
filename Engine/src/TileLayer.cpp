@@ -4,6 +4,9 @@
 #include "Engine.h"
 #include "Entity.h"
 
+#include <cfloat>
+#include <algorithm>
+
 namespace buki
 {
     TileLayer::TileLayer(Entity* entity)
@@ -153,5 +156,36 @@ namespace buki
             a.b * b.b,
             a.a * b.a
         };
+    }
+
+    bool buki::TileLayer::TryGetWorldBounds(OrientedBox& out) const
+    {
+        if (m_Entity == nullptr || m_Tiles.empty())
+            return false;
+
+        const Transform& t = m_Entity->Tm();
+        const Vector2 scale = t.GetScale();
+        const Vector2 absScale = scale.GetAbs();
+
+        float minX = FLT_MAX, minY = FLT_MAX, maxX = -FLT_MAX, maxY = -FLT_MAX;
+
+        for (const TileDrawData& tile : m_Tiles)
+        {
+            const Vector2 local = m_LayerOffset + tile.localPosition;
+            const Vector2 center = t.GetPosition() + Vector2{ local.x * scale.x, local.y * scale.y };
+            const Vector2 base = (tile.size.x > 0.0f && tile.size.y > 0.0f) ? tile.size : m_DefaultTileSize;
+            const float halfW = base.x * absScale.x * 0.5f;
+            const float halfH = base.y * absScale.y * 0.5f;
+
+            minX = std::min(minX, center.x - halfW);
+            maxX = std::max(maxX, center.x + halfW);
+            minY = std::min(minY, center.y - halfH);
+            maxY = std::max(maxY, center.y + halfH);
+        }
+
+        out.center = Vector2{ (minX + maxX) * 0.5f, (minY + maxY) * 0.5f };
+        out.halfSize = Vector2{ (maxX - minX) * 0.5f, (maxY - minY) * 0.5f };
+        out.rotation = 0.0f;
+        return true;
     }
 }

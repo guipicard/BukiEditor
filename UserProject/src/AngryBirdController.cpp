@@ -98,25 +98,25 @@ void buki::AngryBirdController::Update(const float dt)
 	}
 	else if (thrown) // While Is Thrown
 	{
-		timeInAir += dt;
-		Sprite* sprite = m_Entity->GetComponent<Sprite>();
-		Color color = sprite->GetColor();
-		RigidBody* rb = m_Entity->GetComponent<RigidBody>();
-		Circle* circle = m_Entity->GetComponent<Circle>();
-		Vector2 vel = rb->GetVelocity();
-		float colorValuesX = std::clamp(abs(vel.x / 10), 0.3f, 0.8f);
-		float colorValuesY = std::clamp(abs(vel.y / 5), 0.3f, 0.8f);
-		color.r = colorValuesY;
-		color.g = colorValuesY;
-		color.b = colorValuesY;
-		color.a = colorValuesX;
+		//timeInAir += dt;
+		//Sprite* sprite = m_Entity->GetComponent<Sprite>();
+		//Color color = sprite->GetColor();
+		//RigidBody* rb = m_Entity->GetComponent<RigidBody>();
+		//Circle* circle = m_Entity->GetComponent<Circle>();
+		//Vector2 vel = rb->GetVelocity();
+		//float colorValuesX = std::clamp(abs(vel.x / 10), 0.3f, 0.8f);
+		//float colorValuesY = std::clamp(abs(vel.y / 5), 0.3f, 0.8f);
+		//color.r = colorValuesY;
+		//color.g = colorValuesY;
+		//color.b = colorValuesY;
+		//color.a = colorValuesX;
 
-		sprite->SetColor(color);
+		//sprite->SetColor(color);
 
-		Vector2 scale = m_Entity->Tm().GetScale();
-		scale.x += timeInAir / 1000;
-		scale.y += timeInAir / 1000;
-		circle->def.density += scale.x;
+		//Vector2 scale = m_Entity->Tm().GetScale();
+		//scale.x += timeInAir / 1000;
+		//scale.y += timeInAir / 1000;
+		//circle->def.density += scale.x;
 		//m_Entity->SetScale(scale);
 	}
 }

@@ -214,6 +214,18 @@ float buki::PhysicsService::GetMass(BodyId _id)
 	return b2Body_GetMass(b2id);
 }
 
+void buki::PhysicsService::SetBodyTransform(BodyId id, const Vector2& position, const Rot& rotation)
+{
+	const b2BodyId bodyId = Getb2BodyId(id);
+
+	if (!b2Body_IsValid(bodyId))
+	{
+		return;
+	}
+
+	b2Body_SetTransform(bodyId, b2Vec2{ position.x, position.y }, b2Rot{ rotation.c, rotation.s });
+}
+
 buki::Vector2 buki::PhysicsService::GetVelocity(Entity* _entity)
 {
 	BodyId bId = _entity->GetComponent<RigidBody>()->GetBodyId();
@@ -269,22 +281,55 @@ void buki::PhysicsService::SetAngularVelocity(Entity* entity, float velocity, bo
 	}
 }
 
-void buki::PhysicsService::Listen(Entity* _entity)
+void buki::PhysicsService::Listen(Entity* entity)
 {
-	BodyId bId = _entity->GetComponent<RigidBody>()->GetBodyId();
-	ShapeId sId = _entity->GetComponentOfType<Shapes>()->GetShapeId();
-	b2BodyId b2Body = { bId.index1, bId.world0, bId.generation };
-	b2ShapeId b2Shape = { sId.index1, sId.world0, sId.generation };
+	if (entity == nullptr)
+	{
+		return;
+	}
 
-	b2Body_SetUserData(b2Body, _entity);
-	b2Body_SetName(b2Body, _entity->GetName().c_str());
+	RigidBody* rigidBody = entity->GetComponent<RigidBody>();
+
+	if (rigidBody == nullptr)
+	{
+		return;
+	}
+
+	const BodyId bodyId = rigidBody->GetBodyId();
+	const b2BodyId b2Body{ bodyId.index1, bodyId.world0, bodyId.generation };
+
+	if (!b2Body_IsValid(b2Body))
+	{
+		return;
+	}
+
+	b2Body_SetUserData(b2Body, entity);
+	b2Body_SetName(b2Body, entity->GetName().c_str());
 	b2Body_EnableContactEvents(b2Body, true);
 	b2Body_EnableHitEvents(b2Body, true);
 
-	b2Shape_EnableContactEvents(b2Shape, true);
-	b2Shape_EnableSensorEvents(b2Shape, true);
-	b2Shape_EnableHitEvents(b2Shape, true);
-	b2Shape_EnablePreSolveEvents(b2Shape, true);
+	const std::vector<Shapes*> shapes = entity->GetAllComponentsOfType<Shapes>();
+
+	for (Shapes* shape : shapes)
+	{
+		if (shape == nullptr)
+		{
+			continue;
+		}
+
+		const ShapeId shapeId = shape->GetShapeId();
+		const b2ShapeId b2Shape{ shapeId.index1, shapeId.world0, shapeId.generation };
+
+		if (!b2Shape_IsValid(b2Shape))
+		{
+			continue;
+		}
+
+		b2Shape_EnableContactEvents(b2Shape, true);
+		b2Shape_EnableSensorEvents(b2Shape, true);
+		b2Shape_EnableHitEvents(b2Shape, true);
+		b2Shape_EnablePreSolveEvents(b2Shape, true);
+	}
 }
 
 void* buki::PhysicsService::GetUserData(BodyId b)

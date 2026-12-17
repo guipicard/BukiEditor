@@ -176,6 +176,12 @@ void buki::SceneViewPanel::Render(EditorState& state)
 
 		ImGui::EndDisabled();
 
+		ImGui::SameLine();
+		ImGui::TextDisabled("|");
+		ImGui::SameLine();
+		m_Gizmos.DrawToolbar();
+		m_Gizmos.HandleShortcuts();
+
 		ImGui::Separator();
 
 		const char* displayModes[] = { "Stretch", "Fit", "Native" };
@@ -298,6 +304,7 @@ void buki::SceneViewPanel::Render(EditorState& state)
 		{
 			state.scenePreviewSession.hovered = ImGui::IsItemHovered();
 			DrawCameraGizmos(state);
+			m_Gizmos.Update(state, state.scenePreviewSession.hovered);
 			if (!state.scenePreviewSession.path.empty())
 			{
 				UpdateEditorViewportNavigation(

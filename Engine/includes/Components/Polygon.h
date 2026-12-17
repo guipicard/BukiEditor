@@ -15,6 +15,8 @@ namespace buki
         void Draw(float alpha) override;
         void SetPhysics() override;
 
+        bool TryGetWorldBounds(OrientedBox& out) const override;
+
         PolygonShapeDef def = DefaultPolygonShapeDef();
 
         const std::vector<PropertyInfo>& GetProperties() const override

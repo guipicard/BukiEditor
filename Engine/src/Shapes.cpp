@@ -43,12 +43,21 @@ namespace
 
 void buki::Shapes::Initialize()
 {
-    if (m_Entity == nullptr || m_Entity->GetComponent<RigidBody>() == nullptr)
+    if (m_Entity == nullptr)
     {
         return;
     }
 
-    m_Entity->ActivatePhysics();
+    if (m_Entity->HasPhysics())
+    {
+        m_Entity->RequestPhysicsRebuild();
+        return;
+    }
+
+    if (m_Entity->GetComponent<RigidBody>() != nullptr)
+    {
+        m_Entity->ActivatePhysics();
+    }
 }
 
 void buki::Shapes::Refresh()

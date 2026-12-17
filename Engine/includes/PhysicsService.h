@@ -23,17 +23,12 @@ namespace buki
 	class Vector2;
 	class MonoBehaviour;
 	struct AABB;
+	struct Rot;
 
 	struct WorldId
 	{
 		uint16_t index;
 		uint16_t generation;
-	};
-
-	struct ContactData
-	{
-		Entity* shapeA;
-		Entity* shapeB;
 	};
 
 	struct PhysicsDebugCounts
@@ -107,6 +102,8 @@ namespace buki
 		bool IsBodyValid(BodyId id) const;
 		void SetForce(Entity* _entity, Vector2 _force, bool _wake);
 		float GetMass(BodyId _id);
+
+		void SetBodyTransform(BodyId id, const Vector2& position, const Rot& rotation);
 
 		Vector2 GetVelocity(Entity* _entity);
 		void SetVelocity(Entity* entity, const Vector2& velocity, bool wake = true);

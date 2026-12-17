@@ -257,4 +257,17 @@ namespace buki
 			Graphics().DrawRectOutline(pos, size, 0.0f, outlineColor);
 		}
 	}
+
+	bool buki::Button::TryGetWorldBounds(OrientedBox& out) const
+	{
+		const Vector2 size = GetSize();
+
+		if (m_Entity == nullptr || size.x <= 0.0f || size.y <= 0.0f)
+			return false;
+
+		out.center = GetPosition();
+		out.halfSize = Vector2{ size.x * 0.5f, size.y * 0.5f };
+		out.rotation = 0.0f;
+		return true;
+	}
 }

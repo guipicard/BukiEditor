@@ -100,3 +100,16 @@ void buki::Polygon::AppendPhysicsKey(std::vector<float>& key) const
 {
     key.insert(key.end(), { def.radius, static_cast<float>(GetEffectiveSegments()), def.positionOffset.x, def.positionOffset.y, def.density, def.friction, def.restitution, def.isSensor ? 1.0f : 0.0f });
 }
+
+bool buki::Polygon::TryGetWorldBounds(OrientedBox& out) const
+{
+    const float radius = GetScaledRadius();
+
+    if (radius <= 0.0f)
+        return false;
+
+    out.center = ToWorldCenter(def.positionOffset);
+    out.halfSize = Vector2{ radius, radius };
+    out.rotation = m_Entity->Tm().GetRotation().GetRadians();
+    return true;
+}
