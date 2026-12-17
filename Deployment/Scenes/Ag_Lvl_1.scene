@@ -1,10 +1,10 @@
 {
     "camera": {
         "position": {
-            "x": 8.817355155944824,
-            "y": -5.445516586303711
+            "x": 2.7116966247558594,
+            "y": -0.7220721244812012
         },
-        "zoom": 0.6575170159339905
+        "zoom": 0.48329848051071167
     },
     "entities": {
         "Background": {
@@ -86,6 +86,7 @@
                 }
             },
             "enable": true,
+            "folder": "World",
             "layer": "",
             "physics": false,
             "position": {
@@ -108,6 +109,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": false,
             "position": {
@@ -223,6 +225,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level/Blocks",
             "layer": "",
             "physics": true,
             "position": {
@@ -338,6 +341,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level/Blocks",
             "layer": "",
             "physics": true,
             "position": {
@@ -453,6 +457,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level/Blocks",
             "layer": "",
             "physics": true,
             "position": {
@@ -568,6 +573,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level/Blocks",
             "layer": "",
             "physics": true,
             "position": {
@@ -683,6 +689,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level/Blocks",
             "layer": "",
             "physics": true,
             "position": {
@@ -798,6 +805,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level/Blocks",
             "layer": "",
             "physics": true,
             "position": {
@@ -913,6 +921,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level/Blocks",
             "layer": "",
             "physics": true,
             "position": {
@@ -1028,6 +1037,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level/Blocks",
             "layer": "",
             "physics": true,
             "position": {
@@ -2940,6 +2950,7 @@
                 }
             },
             "enable": true,
+            "folder": "World",
             "layer": "",
             "physics": true,
             "position": {
@@ -3024,6 +3035,7 @@
                 }
             },
             "enable": true,
+            "folder": "Ui",
             "layer": "",
             "physics": false,
             "position": {
@@ -3039,6 +3051,7 @@
         },
         "anchor": {
             "enable": true,
+            "folder": "Level",
             "layer": "",
             "physics": false,
             "position": {
@@ -3119,6 +3132,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level",
             "layer": "Projectile",
             "physics": false,
             "position": {
@@ -3203,6 +3217,7 @@
                 }
             },
             "enable": true,
+            "folder": "Ui",
             "layer": "",
             "physics": false,
             "position": {
@@ -3246,6 +3261,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level/Slingshot",
             "layer": "",
             "physics": false,
             "position": {
@@ -3289,6 +3305,7 @@
                 }
             },
             "enable": true,
+            "folder": "Level/Slingshot",
             "layer": "",
             "physics": false,
             "position": {
@@ -3303,6 +3320,13 @@
             "z": 3
         }
     },
+    "folders": [
+        "Level",
+        "Level/Blocks",
+        "Level/Slingshot",
+        "Ui",
+        "World"
+    ],
     "sceneName": "Ag_Lvl_1",
     "scenePath": "../Deployment/Scenes/Ag_Lvl_1.scene"
 }

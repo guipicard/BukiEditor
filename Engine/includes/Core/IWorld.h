@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <filesystem>
 #include <string>
+#include <set>
 
 namespace buki
 {
@@ -83,5 +84,13 @@ namespace buki
 		virtual bool SavePrefabAsset(const std::string& path) = 0;
 		virtual void UnloadPrefabAssets() = 0;
 		virtual std::unordered_map<std::string, PrefabAssetInstance>& GetPrefabAssets() = 0;
+
+		virtual const std::set<std::string>& GetSceneFolders() const = 0;
+		virtual bool EnsureSceneFolder(const std::string& path) = 0;
+		virtual std::string CreateSceneFolder(const std::string& parent, const std::string& baseName) = 0;
+		virtual bool SetEntitySceneFolder(Entity* entity, const std::string& path) = 0;
+		virtual bool RenameSceneFolder(const std::string& source, const std::string& name) = 0;
+		virtual bool MoveSceneFolder(const std::string& source, const std::string& parent) = 0;
+		virtual bool DeleteSceneFolder(const std::string& source) = 0;
 	};
 }

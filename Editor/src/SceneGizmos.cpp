@@ -758,9 +758,7 @@ void buki::SceneGizmos::UpdateMarquee(
 
 	if (ImGui::IsKeyPressed(ImGuiKey_Escape, false))
 	{
-		setSelection(
-			m_MarqueeInitialSelection,
-			m_MarqueeInitialActive);
+		setSelection(m_MarqueeInitialSelection, m_MarqueeInitialActive);
 
 		m_MarqueePending = false;
 		m_MarqueeDragging = false;
@@ -828,6 +826,7 @@ void buki::SceneGizmos::UpdateMarquee(
 			}
 		}
 
+		state.selectedFolder.clear();
 		state.selectedPrefabPath.clear();
 		state.selectedPrefabEntity = nullptr;
 

@@ -144,6 +144,8 @@ namespace buki
 		// Selection management
         // ------------------------------------------------------------------
 
+        std::string selectedFolder;
+
         [[nodiscard]] bool IsSelected(const Entity* entity) const
         {
             return std::find(selectedEntities.begin(), selectedEntities.end(), entity) != selectedEntities.end();
@@ -151,6 +153,7 @@ namespace buki
 
         void ClearSelection()
         {
+            selectedFolder.clear();
             selectedEntities.clear();
             selectedEntity = nullptr;
             activeEntity = nullptr;

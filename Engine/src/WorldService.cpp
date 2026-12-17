@@ -218,6 +218,17 @@ bool buki::WorldService::LoadScene(const std::string& path)
 			SetCurrentSceneName(std::filesystem::path(path).stem().string());
 		}
 
+		if (doc.contains("folders") && doc["folders"].is_array())
+		{
+			for (const json& folder : doc["folders"])
+			{
+				if (folder.is_string())
+				{
+					EnsureSceneFolder(folder.get<std::string>());
+				}
+			}
+		}
+
 		if (doc.contains("camera") && doc["camera"].is_object())
 		{
 			Engine::Get().GetActiveCameraPtr()->Deserialize(doc["camera"]);
@@ -241,6 +252,14 @@ bool buki::WorldService::LoadScene(const std::string& path)
 				}
 
 				entity->Deserialize(entityDoc);
+				if (entityDoc.contains("folder") && entityDoc["folder"].is_string())
+				{
+					const std::string folder = entityDoc["folder"].get<std::string>();
+					if (EnsureSceneFolder(folder))
+					{
+						SetEntitySceneFolder(entity, folder);
+					}
+				}
 				loadedEntities.push_back(entity);
 			}
 		}
@@ -273,7 +292,11 @@ bool buki::WorldService::SaveScene(const std::string& path) const
 	doc["scenePath"] = path;
 	doc["camera"] = Engine::Get().GetActiveCameraPtr()->Serialize();
 	doc["entities"] = json::object();
-
+	doc["folders"] = json::array();
+	for (const std::string& folder : m_SceneFolders)
+	{
+		doc["folders"].push_back(folder);
+	}
 	std::unordered_set<std::string> usedNames;
 
 	for (Entity* entity : m_EntityInWorld)
@@ -298,6 +321,7 @@ bool buki::WorldService::SaveScene(const std::string& path) const
 		usedNames.insert(uniqueName);
 
 		doc["entities"][uniqueName] = entity->Serialize();
+		doc["entities"][uniqueName]["folder"] = entity->GetSceneFolder();
 	}
 
 	std::ofstream file(fs::absolute(fs::path("../Deployment") / path));
@@ -336,6 +360,7 @@ void buki::WorldService::Unload()
 	m_EntityMap.clear();
 	m_EntityInWorld.clear();
 	m_EntityToRemove.clear();
+	m_SceneFolders.clear();
 
 	m_CurrentScene = nullptr;
 	m_CurrentScenePath.clear();

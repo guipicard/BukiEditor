@@ -202,6 +202,15 @@ void buki::InspectorPanel::Render(EditorState& state)
 	const std::vector<Entity*> allEntities = world.GetEntitiesInWorld();
 	SanitizeSelection(state, allEntities);
 
+	if (!state.selectedFolder.empty())
+	{
+		ImGui::TextUnformatted("Folder");
+		ImGui::TextWrapped("%s", state.selectedFolder.c_str());
+		ImGui::TextDisabled("Organization only. Right-click it in the Hierarchy for actions.");
+		ImGui::End();
+		return;
+	}
+
 	std::vector<Entity*> selected;
 	selected.reserve(state.selectedEntities.size());
 

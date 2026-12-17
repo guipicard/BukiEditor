@@ -63,6 +63,8 @@ namespace buki
 
 		void SyncPhysicsTransform();
 
+		const std::string& GetSceneFolder() const { return m_SceneFolder; }
+
 		std::vector<OrientedBox> GetBounds() const;
 		bool ContainsPoint(const Vector2& point) const;
 
@@ -154,5 +156,9 @@ namespace buki
 
 		bool m_HasDirtyComponents = false;
 		bool m_RebuildPhysics = false;
+
+		friend struct WorldService;
+		std::string m_SceneFolder;
+		void SetSceneFolder(const std::string& path) { m_SceneFolder = path; }
 	};
 }

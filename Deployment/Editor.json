@@ -135,13 +135,13 @@
         "displayMode": 0,
         "path": "../Deployment/Scenes/Ag_Lvl_1.scene",
         "position": {
-            "x": 2.7116966247558594,
-            "y": -0.7220721244812012
+            "x": 2.1559505462646484,
+            "y": 0.6835302114486694
         },
         "type": ".scene",
         "viewportHeight": 676.0,
         "viewportWidth": 1060.0,
-        "zoom": 0.48329848051071167
+        "zoom": 0.3654431104660034
     },
     "../Deployment/Scenes/Ag_Lvl_2.scene": {
         "displayMode": 2,

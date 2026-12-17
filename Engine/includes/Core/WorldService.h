@@ -2,6 +2,7 @@
 #include "IWorld.h"
 #include <fstream>
 #include <filesystem>
+#include <set>
 
 namespace buki
 {
@@ -50,6 +51,14 @@ namespace buki
 		virtual Entity* GetOrLoadPrefabEntity(const std::string& path) override;
 		virtual bool SavePrefabAsset(const std::string& path) override;
 		virtual void UnloadPrefabAssets() override;
+
+		const std::set<std::string>& GetSceneFolders() const override { return m_SceneFolders; }
+		bool EnsureSceneFolder(const std::string& path) override;
+		std::string CreateSceneFolder(const std::string& parent, const std::string& baseName) override;
+		bool SetEntitySceneFolder(Entity* entity, const std::string& path) override;
+		bool RenameSceneFolder(const std::string& source, const std::string& name) override;
+		bool MoveSceneFolder(const std::string& source, const std::string& parent) override;
+		bool DeleteSceneFolder(const std::string& source) override;
 	private:
 		void CleanEntities();
 		std::string m_Name;
@@ -63,5 +72,8 @@ namespace buki
 		SceneSource m_SceneSource = SceneSource::None;
 		std::string m_CurrentScenePath = "";
 		std::unordered_map<std::string, PrefabAssetInstance> prefabAssets;
+
+		std::set<std::string> m_SceneFolders;
+		bool RelocateSceneFolder(const std::string& source, const std::string& destination);
 	};
 }
