@@ -14,6 +14,8 @@
 #include "EditorAssetDatabase.h"
 #include "AssetType.h"
 #include "AnimationStateMachineEditorWindow.h"
+#include "EditorSceneActions.h"
+
 
 #include <algorithm>
 #include <cctype>
@@ -59,7 +61,11 @@ void buki::ContentBrowserPanel::Render(EditorState& state)
 	if (ImGui::Button("Save Scene"))
 	{
 		if (world != nullptr && world->SaveCurrentScene())
+		{
 			state.ClearSceneDirty();
+			SaveCurrentEditorScene(state);
+		}
+
 	}
 
 	if (!canSaveScene)

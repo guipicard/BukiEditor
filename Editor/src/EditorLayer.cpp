@@ -14,6 +14,7 @@
 #include "EditorViewportFramebuffer.h"
 #include "EditorViewportHelpers.h"
 #include "glad/glad.h"
+#include "EditorSceneActions.h"
 
 #include <cstdio>
 #include <filesystem>
@@ -542,30 +543,38 @@ void buki::EditorLayer::DrawProjectSettings()
 
 void buki::EditorLayer::Render()
 {
-
 	UpdatePlay();
 
 	DrawDockspace();
 
-	if (state.showHierarchy) hierarchyPanel.Render(state);
+	if (state.showHierarchy)
+		hierarchyPanel.Render(state);
 
-	if (state.showInspector) inspectorPanel.Render(state);
+	if (state.showInspector)
+		inspectorPanel.Render(state);
 
-	if (state.showSceneView) sceneViewPanel.Render(state);
+	if (state.showSceneView)
+		sceneViewPanel.Render(state);
 
 	state.assetEditorWindows.DrawWindows();
-	state.assetEditorWindows.RemoveClosedWindows();
 
 	RenderSceneViewport();
 
-	if (state.showContentBrowser) contentBrowserPanel.Render(state);
+	if (state.showContentBrowser)
+		contentBrowserPanel.Render(state);
 
-	if (showConsole) console.Draw(&showConsole);
+	if (showConsole)
+		console.Draw(&showConsole);
 
-	if (showProjectSettings) DrawProjectSettings();
+	if (showProjectSettings)
+		DrawProjectSettings();
 
-	if (state.showDemoWindow) ImGui::ShowDemoWindow(&state.showDemoWindow);
+	if (state.showDemoWindow)
+		ImGui::ShowDemoWindow(&state.showDemoWindow);
 
+	state.editorActions.DrawAndProcess();
+
+	state.assetEditorWindows.RemoveClosedWindows();
 }
 
 void buki::EditorLayer::RenderSceneViewport()
@@ -738,23 +747,39 @@ void buki::EditorLayer::DrawMenuBar()
 
 	if (ImGui::BeginMenu("File"))
 	{
-		if (ImGui::MenuItem("Load Selected Scene", nullptr, false, !state.selectedScenePath.empty()))
+		if (ImGui::MenuItem(
+			"Open Selected Scene",
+			nullptr,
+			false,
+			!state.selectedScenePath.empty()))
 		{
-			auto* world = buki::Engine::Get().GetWorldPtr();
-			if (world != nullptr && world->LoadScene(state.selectedScenePath.string()))
-			{
-				state.MarkSceneDirty();
-				state.selectedEntity = nullptr;
-			}
+			RequestOpenScene(
+				state,
+				state.selectedScenePath.generic_string());
 		}
 
-		if (ImGui::MenuItem("Save Selected Scene", nullptr, false, !state.selectedScenePath.empty()))
+		auto* world = Engine::Get().GetWorldPtr();
+
+		const bool hasCurrentScene =
+			world != nullptr &&
+			!world->GetCurrentScenePath().empty();
+
+		if (ImGui::MenuItem(
+			"Save Scene",
+			nullptr,
+			false,
+			hasCurrentScene))
 		{
-			auto* world = buki::Engine::Get().GetWorldPtr();
-			if (world != nullptr && world->SaveScene(state.selectedScenePath.string()))
-			{
-				state.MarkSceneDirty();
-			}
+			SaveCurrentEditorScene(state);
+		}
+
+		if (ImGui::MenuItem(
+			"Revert Scene to Saved...",
+			nullptr,
+			false,
+			hasCurrentScene))
+		{
+			RequestRevertScene(state);
 		}
 
 		ImGui::EndMenu();

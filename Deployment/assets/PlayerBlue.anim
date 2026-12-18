@@ -14,6 +14,13 @@
                 "y": 52.0
             },
             "stateName": "Walk"
+        },
+        {
+            "position": {
+                "x": 361.0,
+                "y": 242.0
+            },
+            "stateName": "Jump"
         }
     ],
     "name": "PlayerBlue",
@@ -27,7 +34,7 @@
     "path": "../Deployment/assets/PlayerBlue.anim",
     "states": [
         {
-            "clipPath": "../Deployment/assets/Playerblue.clip",
+            "clipPath": "../Deployment/assets/PlayerBlue_Idle.clip",
             "name": "Idle",
             "transitions": [
                 {
@@ -41,12 +48,28 @@
                     ],
                     "forceRestart": false,
                     "to": "Walk"
+                },
+                {
+                    "conditions": [],
+                    "forceRestart": false,
+                    "to": "Jump"
                 }
             ]
         },
         {
-            "clipPath": "../deployment/assets/playerblue.clip",
+            "clipPath": "../Deployment/assets/_Playerblue_Walk.clip",
             "name": "Walk",
+            "transitions": [
+                {
+                    "conditions": [],
+                    "forceRestart": false,
+                    "to": "Idle"
+                }
+            ]
+        },
+        {
+            "clipPath": "../Deployment/assets/Jump.clip",
+            "name": "Jump",
             "transitions": [
                 {
                     "conditions": [],

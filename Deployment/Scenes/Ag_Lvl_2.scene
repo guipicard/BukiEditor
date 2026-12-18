@@ -1,12 +1,10 @@
 {
     "camera": {
         "position": {
-            "x": 1.5368976593017578,
-            "y": 0.45927608013153076
+            "x": 1.0400292873382568,
+            "y": -0.05758476257324219
         },
-        "viewportHeight": 1080.0,
-        "viewportWidth": 1920.0,
-        "zoom": 0.2842625379562378
+        "zoom": 0.4323278069496155
     },
     "entities": {
         "Background": {
@@ -88,6 +86,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": false,
             "position": {
@@ -95,7 +94,7 @@
                 "y": 0.0
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -110,6 +109,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": false,
             "position": {
@@ -117,7 +117,7 @@
                 "y": 0.0
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -2022,6 +2022,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": true,
             "position": {
@@ -2029,7 +2030,7 @@
                 "y": -10.300000190734863
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -2135,6 +2136,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": true,
             "position": {
@@ -2142,7 +2144,7 @@
                 "y": -8.699999809265137
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -2248,6 +2250,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": true,
             "position": {
@@ -2255,7 +2258,7 @@
                 "y": -8.699999809265137
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -2361,6 +2364,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": true,
             "position": {
@@ -2368,7 +2372,7 @@
                 "y": -8.699999809265137
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -2474,6 +2478,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": true,
             "position": {
@@ -2481,7 +2486,7 @@
                 "y": -7.199999809265137
             },
             "rotation": 1.5707963705062866,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -2587,6 +2592,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": true,
             "position": {
@@ -2594,7 +2600,7 @@
                 "y": -7.199999809265137
             },
             "rotation": 1.5707963705062866,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -2700,6 +2706,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": true,
             "position": {
@@ -2707,7 +2714,7 @@
                 "y": -5.699999809265137
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -2813,6 +2820,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": true,
             "position": {
@@ -2820,7 +2828,7 @@
                 "y": -5.699999809265137
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -2926,6 +2934,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": true,
             "position": {
@@ -2933,7 +2942,7 @@
                 "y": -4.199999809265137
             },
             "rotation": 1.5707963705062866,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -2948,6 +2957,10 @@
                     "onClick": {
                         "functionName": "LoadAgMenu",
                         "scriptTypeName": "GameComponentRegistration"
+                    },
+                    "size": {
+                        "x": 1.959999918937683,
+                        "y": 1.1200000047683716
                     },
                     "style": {
                         "backgroundColor": {
@@ -3006,6 +3019,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": false,
             "position": {
@@ -3013,14 +3027,15 @@
                 "y": 9.800000190734863
             },
             "rotation": 0.0,
-            "size": {
-                "x": 1.959999918937683,
-                "y": 1.1200000047683716
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
         "anchor": {
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": false,
             "position": {
@@ -3028,7 +3043,7 @@
                 "y": -6.300000190734863
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -3070,7 +3085,8 @@
                         },
                         "shapeDraw": false,
                         "shapeThickness": 1.0
-                    }
+                    },
+                    "physicGen": 0
                 },
                 "Sprite": {
                     "color": {
@@ -3100,6 +3116,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "Projectile",
             "physics": false,
             "position": {
@@ -3107,7 +3124,7 @@
                 "y": -6.300000190734863
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -3122,6 +3139,10 @@
                     "onClick": {
                         "functionName": "Reset",
                         "scriptTypeName": "GameComponentRegistration"
+                    },
+                    "size": {
+                        "x": 2.200000047683716,
+                        "y": 1.1200000047683716
                     },
                     "style": {
                         "backgroundColor": {
@@ -3180,6 +3201,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": false,
             "position": {
@@ -3187,9 +3209,9 @@
                 "y": 9.800000190734863
             },
             "rotation": 0.0,
-            "size": {
-                "x": 2.200000047683716,
-                "y": 1.1200000047683716
+            "scale": {
+                "x": 1.0,
+                "y": 1.0
             },
             "z": 10
         },
@@ -3223,6 +3245,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": false,
             "position": {
@@ -3230,7 +3253,7 @@
                 "y": -7.800000190734863
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
@@ -3266,6 +3289,7 @@
                 }
             },
             "enable": true,
+            "folder": "",
             "layer": "",
             "physics": false,
             "position": {
@@ -3273,13 +3297,14 @@
                 "y": -7.800000190734863
             },
             "rotation": 0.0,
-            "size": {
+            "scale": {
                 "x": 1.0,
                 "y": 1.0
             },
             "z": 2
         }
     },
+    "folders": [],
     "sceneName": "Ag_Lvl_2",
     "scenePath": "../Deployment/Scenes/Ag_Lvl_2.scene"
 }

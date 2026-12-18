@@ -10,10 +10,14 @@
 #include "PrefabEditorWindow.h"
 #include "ClipAssetEditorWindow.h"
 #include "Iscene.h"
+#include "EditorSceneActions.h"
+
 #include <filesystem>
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <system_error>
+#include <utility>
+
 namespace buki
 {
 	void AssetBehaviorBase::OnReferenceChanged(EditorAssetDatabase& database, const std::string& ownerAssetPath, const std::string& oldReferencedPath, const std::string& newReferencedPath)
@@ -252,6 +256,227 @@ namespace buki
 	void PrefabAssetBehavior::CollectReferences(EditorAssetDatabase& database, const std::string& path, std::vector<std::string>& outReferences)
 	{
 	}
+
+	static void OpenSceneNow(EditorState& state, const BrowserEntry& entry)
+	{
+		auto* world = Engine::Get().GetWorldPtr();
+
+		if (!world)
+		{
+			return;
+		}
+
+		const std::string scenePath = ToAssetRelativePath(entry.path);
+
+		if (scenePath.empty())
+		{
+			return;
+		}
+
+		// Save the outgoing scene's editor camera settings.
+		if (!state.scenePreviewSession.path.empty())
+		{
+			state.scenePreviewSession.cameraSettings.Serialize(
+				state.scenePreviewSession.path);
+		}
+
+		// LoadScene() can destroy the current world before returning false.
+		state.selectedEntity = nullptr;
+		state.activeEntity = nullptr;
+		state.selectedEntities.clear();
+
+		state.selectedComponent = nullptr;
+		state.activeComponent = nullptr;
+		state.selectedComponents.clear();
+
+		state.selectedPrefabEntity = nullptr;
+		state.selectedPrefabPath.clear();
+
+		state.selectedScenePath.clear();
+		state.scenePreviewSession.path.clear();
+		state.scenePreviewSession.prefabEntities.clear();
+
+		if (!world->LoadScene(scenePath))
+		{
+			state.ClearSceneDirty();
+
+			Engine::Get().Log().LogError("Failed to load scene: " + scenePath);
+
+			return;
+		}
+
+		state.selectedScenePath = scenePath;
+		state.scenePreviewSession.path = scenePath;
+
+		auto& settings =
+			state.scenePreviewSession.cameraSettings;
+
+		settings = CameraSettings{};
+
+		// Start with the camera loaded from the scene file.
+		if (Camera2D* camera =
+			Engine::Get().GetActiveCameraPtr())
+		{
+			settings.position =
+			{
+				camera->position.x,
+				camera->position.y
+			};
+
+			settings.zoom = camera->zoom;
+
+			// Saved editor settings override the scene-file defaults.
+			settings.Deserialize(scenePath);
+
+			camera->position =
+			{
+				settings.position.x,
+				settings.position.y
+			};
+
+			camera->zoom = settings.zoom;
+		}
+
+		state.viewportDisplayMode = settings.displayMode;
+
+		state.scenePreviewSession.open = true;
+		state.scenePreviewSession.focused = false;
+		state.scenePreviewSession.hovered = false;
+
+		state.showSceneView = true;
+		state.requestSceneWindowFocus = true;
+
+		state.ClearSceneDirty();
+	}
+
+	bool SaveCurrentEditorScene(EditorState& state)
+	{
+		auto* world = Engine::Get().GetWorldPtr();
+
+		if (world == nullptr ||
+			world->GetCurrentScenePath().empty())
+		{
+			Engine::Get().Log().LogWarning(
+				"There is no current scene to save.");
+			return false;
+		}
+
+		if (!world->SaveCurrentScene())
+		{
+			Engine::Get().Log().LogError(
+				"Failed to save the current scene.");
+			return false;
+		}
+
+		state.ClearSceneDirty();
+		return true;
+	}
+
+	void RequestOpenScene(
+		EditorState& state,
+		const std::string& path)
+	{
+		const std::string targetPath =
+			ToAssetRelativePath(path);
+
+		if (targetPath.empty())
+		{
+			return;
+		}
+
+		EditorActionQueue::Action action;
+
+		action.documentName = "Current scene";
+
+		action.isModified = [&state]()
+			{
+				return state.IsSceneDirty();
+			};
+
+		action.save = [&state]()
+			{
+				return SaveCurrentEditorScene(state);
+			};
+
+		action.execute = [&state, targetPath]()
+			{
+				std::error_code error;
+
+				const bool exists = std::filesystem::is_regular_file(
+					ToAbsolutePath(targetPath),
+					error);
+
+				if (error || !exists)
+				{
+					Engine::Get().Log().LogError(
+						"Cannot open scene: " + targetPath);
+					return;
+				}
+
+				BrowserEntry entry;
+				entry.path = targetPath;
+				entry.displayName =
+					std::filesystem::path(targetPath).filename().string();
+				entry.type = BrowserVisualType::Scene;
+				entry.payloadType = "SCENE";
+
+				OpenSceneNow(state, entry);
+			};
+
+		state.editorActions.Request(std::move(action));
+	}
+
+	void RequestRevertScene(EditorState& state)
+	{
+		auto* world = Engine::Get().GetWorldPtr();
+
+		if (world == nullptr ||
+			world->GetCurrentScenePath().empty())
+		{
+			return;
+		}
+
+		// Use the loaded world's path, not Content Browser selection.
+		const std::string scenePath =
+			ToAssetRelativePath(world->GetCurrentScenePath());
+
+		EditorActionQueue::Action action;
+
+		action.documentName =
+			std::filesystem::path(scenePath).filename().string();
+
+		action.alwaysConfirm = true;
+		action.allowSave = false;
+		action.discardLabel = "Revert to Saved";
+
+		action.execute = [&state, scenePath]()
+			{
+				std::error_code error;
+
+				const bool exists = std::filesystem::is_regular_file(
+					ToAbsolutePath(scenePath),
+					error);
+
+				if (error || !exists)
+				{
+					Engine::Get().Log().LogError(
+						"Cannot revert scene: " + scenePath);
+					return;
+				}
+
+				BrowserEntry entry;
+				entry.path = scenePath;
+				entry.displayName =
+					std::filesystem::path(scenePath).filename().string();
+				entry.type = BrowserVisualType::Scene;
+				entry.payloadType = "SCENE";
+
+				OpenSceneNow(state, entry);
+			};
+
+		state.editorActions.Request(std::move(action));
+	}
+
 	bool SceneAssetBehavior::Create(
 		const std::string& directory,
 		const std::string& baseName,
@@ -351,101 +576,7 @@ namespace buki
 	}
 	void buki::SceneAssetBehavior::OnDoubleClick(EditorState& state, const BrowserEntry& entry)
 	{
-		auto* world = Engine::Get().GetWorldPtr();
-
-		if (!world)
-		{
-			return;
-		}
-
-		const std::string scenePath = ToAssetRelativePath(entry.path);
-
-		if (scenePath.empty())
-		{
-			return;
-		}
-
-		// Temporary safe policy until a Save / Discard / Cancel dialog exists.
-		if (state.IsSceneDirty())
-		{
-			Engine::Get().Log().LogWarning("Save the current scene before opening another scene.");
-			return;
-		}
-
-		// Save the outgoing scene's editor camera settings.
-		if (!state.scenePreviewSession.path.empty())
-		{
-			state.scenePreviewSession.cameraSettings.Serialize(
-				state.scenePreviewSession.path);
-		}
-
-		// LoadScene() can destroy the current world before returning false.
-		state.selectedEntity = nullptr;
-		state.activeEntity = nullptr;
-		state.selectedEntities.clear();
-
-		state.selectedComponent = nullptr;
-		state.activeComponent = nullptr;
-		state.selectedComponents.clear();
-
-		state.selectedPrefabEntity = nullptr;
-		state.selectedPrefabPath.clear();
-
-		state.selectedScenePath.clear();
-		state.scenePreviewSession.path.clear();
-		state.scenePreviewSession.prefabEntities.clear();
-
-		if (!world->LoadScene(scenePath))
-		{
-			state.ClearSceneDirty();
-
-			Engine::Get().Log().LogError("Failed to load scene: " + scenePath);
-
-			return;
-		}
-
-		state.selectedScenePath = scenePath;
-		state.scenePreviewSession.path = scenePath;
-
-		auto& settings =
-			state.scenePreviewSession.cameraSettings;
-
-		settings = CameraSettings{};
-
-		// Start with the camera loaded from the scene file.
-		if (Camera2D* camera =
-			Engine::Get().GetActiveCameraPtr())
-		{
-			settings.position =
-			{
-				camera->position.x,
-				camera->position.y
-			};
-
-			settings.zoom = camera->zoom;
-
-			// Saved editor settings override the scene-file defaults.
-			settings.Deserialize(scenePath);
-
-			camera->position =
-			{
-				settings.position.x,
-				settings.position.y
-			};
-
-			camera->zoom = settings.zoom;
-		}
-
-		state.viewportDisplayMode = settings.displayMode;
-
-		state.scenePreviewSession.open = true;
-		state.scenePreviewSession.focused = false;
-		state.scenePreviewSession.hovered = false;
-
-		state.showSceneView = true;
-		state.requestSceneWindowFocus = true;
-
-		state.ClearSceneDirty();
+		RequestOpenScene(state, entry.path);
 	}
 	void SceneAssetBehavior::OnDropped(EditorState& state, const std::string& assetPath, const std::string& targetPath)
 	{
@@ -458,4 +589,5 @@ namespace buki
 	{
 	}
 
+	
 }

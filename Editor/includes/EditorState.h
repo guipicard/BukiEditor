@@ -14,6 +14,7 @@
 #include "ClipAssetEditorWindow.h"
 #include "EditorAssetDatabase.h"
 #include "EditorPreviewSessions.h"
+#include "EditorActionQueue.h"
 
 namespace buki
 {
@@ -30,6 +31,8 @@ namespace buki
         AssetBehaviorRegistry assetBehaviors;
 
         AssetEditorWindowManager assetEditorWindows;
+
+        EditorActionQueue editorActions;
 
         // ------------------------------------------------------------------
         // Asset rename / delete

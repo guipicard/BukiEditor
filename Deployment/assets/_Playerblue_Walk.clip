@@ -99,6 +99,6 @@
     ],
     "loop": true,
     "name": "Walk",
-    "path": "../Deployment/assets/Playerblue.clip",
+    "path": "../Deployment/assets/Playerblue_Walk.clip",
     "version": 1
 }
